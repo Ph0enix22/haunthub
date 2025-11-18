@@ -2,22 +2,41 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Ghost, Mail, Lock, User } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Register() {
   const navigate = useNavigate();
+  const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    
     if (password !== confirmPassword) {
-      alert('Passwords do not match!');
+      setError('Passwords do not match!');
       return;
     }
-    // TODO: Implement registration
-    navigate('/mansion');
+    
+    setLoading(true);
+    try {
+      await register(name, email, password);
+      navigate('/mansion');
+    } catch (err: any) {
+      console.error('Registration error:', err);
+      const errorMsg = err.response?.data?.error || 
+                       err.response?.data?.details?.[0]?.message ||
+                       err.message ||
+                       'Registration failed. Please try again.';
+      setError(errorMsg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -84,6 +103,9 @@ export default function Register() {
               required
               minLength={8}
             />
+            <p className="text-xs text-gray-400 mt-1">
+              Must be at least 8 characters
+            </p>
           </div>
 
           <div>
@@ -102,13 +124,20 @@ export default function Register() {
             />
           </div>
 
+          {error && (
+            <div className="p-3 bg-red-900/50 border border-red-500 rounded-lg text-red-200 text-sm">
+              {error}
+            </div>
+          )}
+
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             type="submit"
-            className="w-full py-3 bg-haunted-purple text-white rounded-lg font-semibold hover:bg-opacity-90 transition-all"
+            disabled={loading}
+            className="w-full py-3 bg-haunted-purple text-white rounded-lg font-semibold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Create Account
+            {loading ? 'Creating Account...' : 'Create Account'}
           </motion.button>
         </form>
 

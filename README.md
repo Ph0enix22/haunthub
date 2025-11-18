@@ -1,42 +1,40 @@
-# 👻 HauntHub - Where Hackers Get Haunted
+# 👻 HauntHub
 
-![HauntHub Banner](https://img.shields.io/badge/Kiroween-Hackathon-8B5CF6?style=for-the-badge)
-![License](https://img.shields.io/badge/license-MIT-10B981?style=for-the-badge)
+**Where Hackers Get Haunted** - An interactive cybersecurity training platform with a Halloween-themed haunted mansion interface.
 
-> An interactive cybersecurity training platform with a stunning haunted mansion interface. Learn to detect phishing, analyze threats, and become a master ghost hunter! 🎃
+## 🎃 Features
 
-## 🎭 About
-
-HauntHub gamifies cybersecurity education through an immersive 3D haunted mansion experience. Navigate through spooky environments where AI generates realistic security threats, making learning actually exciting.
-
-## ✨ Features
-
-- 🏚️ **Immersive 3D Haunted Mansion** - Built with Three.js
-- 👻 **AI-Powered Threats** - Realistic phishing emails and security challenges
-- 🎨 **Stunning UI** - Smooth animations with Framer Motion
-- 🔒 **Real Security Education** - Learn OWASP best practices
-- 🏆 **Gamification** - Soul Points, achievements, and leaderboards
-- 📱 **Responsive Design** - Works on all devices
+- **Phishing Crypt**: Learn to identify phishing emails through interactive challenges
+- **Network Chamber**: Detect network anomalies and suspicious traffic patterns
+- **Password Vault**: Test password strength and security practices (Coming Soon)
+- **Malware Laboratory**: Analyze malicious files and threats (Coming Soon)
+- **3D Haunted Mansion**: Immersive Three.js interface with ghostly animations
+- **Gamification**: Earn points, level up, and compete on the leaderboard
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-- React with TypeScript
-- Three.js for 3D graphics
+- React 18 with TypeScript
+- Three.js & React Three Fiber for 3D graphics
 - Tailwind CSS for styling
 - Framer Motion for animations
+- Vite for build tooling
 
 ### Backend
-- Node.js/Express (coming soon)
-- Python FastAPI for AI models (coming soon)
-- PostgreSQL for data persistence (coming soon)
+- Node.js with Express
+- JWT authentication with bcrypt
+- Helmet.js for security headers
+- Rate limiting and CORS protection
+- Zod for input validation
 
-### AI/ML
-- OpenAI/Anthropic API for NLP
-- TensorFlow.js for anomaly detection
-- Scikit-learn for threat classification
+### Security Features
+- OWASP best practices
+- Input sanitization
+- SQL injection prevention
+- XSS protection
+- Secure password hashing
 
-## 🚀 Quick Start
+## 🚀 Getting Started
 
 ### Prerequisites
 - Node.js 18+ 
@@ -44,108 +42,140 @@ HauntHub gamifies cybersecurity education through an immersive 3D haunted mansio
 
 ### Installation
 
+1. Clone the repository
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/haunthub.git
+git clone <repository-url>
 cd haunthub
+```
 
-# Install dependencies
+2. Install frontend dependencies
+```bash
 npm install
+```
 
-# Start development server
+3. Install backend dependencies
+```bash
+cd server
+npm install
+```
+
+4. Set up environment variables
+
+Frontend (.env):
+```bash
+cp .env.example .env
+```
+
+Backend (server/.env):
+```bash
+cd server
+cp .env.example .env
+# Edit .env and add your JWT_SECRET
+```
+
+### Running the Application
+
+**IMPORTANT: You need TWO terminals running at the same time!**
+
+#### Option 1: Automated (Windows)
+```bash
+start-dev.bat
+```
+Wait 10 seconds, then open http://localhost:5173
+
+#### Option 2: Manual
+
+**Terminal 1 - Backend (MUST START FIRST):**
+```bash
+cd server
 npm run dev
 ```
+Wait for: `🎃 HauntHub server running on port 3000`
 
-Visit `http://localhost:3000` to enter the mansion! 👻
-
-## 🎮 Available Rooms
-
-- **🦇 Phishing Crypt** - Detect haunted emails and phishing attempts
-- **🕸️ Network Chamber** - Track ghost footprints in network traffic
-- **🔐 Password Vault** - Test password strength against AI crackers
-- **🐛 Malware Laboratory** - Analyze cursed files for threats
-
-## 📜 Scripts
-
+**Terminal 2 - Frontend:**
 ```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm test             # Run tests
-npm run lint         # Lint code
+npm run dev
 ```
+Wait for: `Local: http://localhost:5173/`
+
+**Then open:** http://localhost:5173
+
+#### Verify Servers Are Running
+```bash
+check-servers.bat
+```
+
+**Common Issue:** Getting 404 errors? See **START_HERE.md** or **FIX_404_ERROR.md**
+
+## 🎮 How to Play
+
+1. **Register** an account or **Login**
+2. **Enter the Mansion** from the home page
+3. **Select a Room** to begin training
+4. **Complete Challenges** to earn points
+5. **Level Up** and climb the leaderboard
+
+## 🏗️ Project Structure
+
+```
+haunthub/
+├── src/
+│   ├── components/      # React components
+│   ├── pages/          # Page components
+│   ├── contexts/       # React contexts (Auth)
+│   ├── services/       # API services
+│   ├── types/          # TypeScript types
+│   └── utils/          # Utility functions
+├── server/
+│   ├── routes/         # API routes
+│   ├── services/       # Business logic
+│   ├── middleware/     # Auth & validation
+│   └── db/            # Database (mock for now)
+└── public/            # Static assets
+```
+
+## 🔒 Security
+
+This project follows OWASP security best practices:
+- Password hashing with bcrypt
+- JWT token authentication
+- Input validation and sanitization
+- Rate limiting
+- Secure HTTP headers
+- CORS protection
 
 ## 🎨 Design System
 
 ### Colors
 - **Primary Purple**: `#8B5CF6` - Mysterious and magical
 - **Accent Orange**: `#F97316` - Halloween energy
-- **Ghost Green**: `#10B981` - Spectral glow effects
-- **Dark Background**: `#1F2937` - Haunting atmosphere
+- **Glow Green**: `#10B981` - Ghost effects
+- **Dark Background**: `#1F2937`
 
 ### Animations
-- Subtle ghost effects on all interactions
-- Smooth page transitions with fog effects
-- Floating elements with easing: `cubic-bezier(0.4, 0, 0.2, 1)`
+- Smooth ghost floating effects
+- Cubic-bezier easing for natural motion
+- Fog transitions between pages
 
-## 🏗️ Project Structure
+## 📝 Future Enhancements
 
-```
-haunthub/
-├── .kiro/
-│   ├── hooks/          # Agent automation hooks
-│   ├── specs/          # Spec-driven development files
-│   └── steering/       # AI guidance documents
-├── src/
-│   ├── components/     # React components
-│   ├── pages/          # Page components
-│   ├── utils/          # Helper functions
-│   └── assets/         # Static assets
-├── package.json
-└── README.md
-```
-
-## 🔒 Security
-
-HauntHub follows OWASP security best practices:
-- Bcrypt password hashing
-- JWT authentication with 1-hour expiry
-- Input sanitization with Zod
-- Rate limiting on all endpoints
-- Secure headers via Helmet.js
+- [ ] PostgreSQL database integration
+- [ ] AI-powered phishing email generation (OpenAI/Anthropic)
+- [ ] TensorFlow.js client-side anomaly detection
+- [ ] Password strength analyzer room
+- [ ] Malware analysis sandbox
+- [ ] Real-time multiplayer challenges
+- [ ] Achievement system
+- [ ] Social features and team competitions
 
 ## 🤝 Contributing
 
-This project was built for the Kiroween Hackathon 2025. Contributions are welcome!
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## 📄 License
 
-## 📝 License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## 🎃 Happy Haunting!
 
-## 🎃 Kiroween Hackathon
-
-Built with ❤️ using [Kiro](https://kiro.dev) for the Kiroween Hackathon 2025.
-
-### Kiro Features Used
-- ✅ Spec-driven development
-- ✅ Agent hooks for automation
-- ✅ Steering documents for consistency
-- ✅ Vibe coding for rapid prototyping
-
-## 🙏 Acknowledgments
-
-- Three.js community for amazing 3D capabilities
-- Framer Motion for smooth animations
-- The Kiro team for an incredible AI-powered IDE
-
----
-
-**Enter if you dare... 👻**
-
-[Live Demo](#) | [Documentation](#) | [Report Bug](#) | [Request Feature](#)
+Built with 💜 for cybersecurity education

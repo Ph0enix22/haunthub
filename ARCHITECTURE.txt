@@ -1,0 +1,191 @@
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                    🎃 HAUNTHUB ARCHITECTURE 🎃                            ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│                         YOUR BROWSER                                    │
+│                    http://localhost:5173                                │
+│                                                                         │
+│  ┌──────────────────────────────────────────────────────────────┐     │
+│  │                                                              │     │
+│  │              HauntHub Frontend (React)                       │     │
+│  │                                                              │     │
+│  │  • Home Page                                                 │     │
+│  │  • Login/Register                                            │     │
+│  │  • 3D Mansion                                                │     │
+│  │  • Game Rooms                                                │     │
+│  │                                                              │     │
+│  └──────────────────────────────────────────────────────────────┘     │
+│                              │                                          │
+│                              │ HTTP Requests                            │
+│                              ▼                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+                               │
+                               │
+                               │ API Calls
+                               │ (axios)
+                               │
+                               ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                                                         │
+│                    BACKEND API SERVER                                   │
+│                   http://localhost:3000                                 │
+│                                                                         │
+│  ┌──────────────────────────────────────────────────────────────┐     │
+│  │                                                              │     │
+│  │           HauntHub Backend (Express.js)                      │     │
+│  │                                                              │     │
+│  │  Routes:                                                     │     │
+│  │  • POST /api/auth/register                                   │     │
+│  │  • POST /api/auth/login                                      │     │
+│  │  • GET  /api/auth/me                                         │     │
+│  │  • GET  /api/phishing/challenge                              │     │
+│  │  • POST /api/phishing/submit                                 │     │
+│  │  • GET  /api/network/anomaly                                 │     │
+│  │  • POST /api/network/analyze                                 │     │
+│  │  • GET  /api/leaderboard                                     │     │
+│  │  • GET  /health                                              │     │
+│  │                                                              │     │
+│  └──────────────────────────────────────────────────────────────┘     │
+│                              │                                          │
+│                              │                                          │
+│                              ▼                                          │
+│  ┌──────────────────────────────────────────────────────────────┐     │
+│  │                                                              │     │
+│  │              Mock Database (In-Memory)                       │     │
+│  │                                                              │     │
+│  │  • Users Array                                               │     │
+│  │  • Challenges Array                                          │     │
+│  │  • Leaderboard Array                                         │     │
+│  │                                                              │     │
+│  │  ⚠️  Data resets when server restarts!                       │     │
+│  │                                                              │     │
+│  └──────────────────────────────────────────────────────────────┘     │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                        🚀 HOW TO START BOTH SERVERS
+
+═══════════════════════════════════════════════════════════════════════════
+
+
+TERMINAL 1 (Backend)                    TERMINAL 2 (Frontend)
+┌─────────────────────────┐            ┌─────────────────────────┐
+│                         │            │                         │
+│  $ cd server            │            │  $ npm run dev          │
+│  $ npm run dev          │            │                         │
+│                         │            │  VITE v5.0.8 ready      │
+│  🎃 HauntHub server     │            │  ➜ Local:               │
+│  running on port 3000   │            │    http://localhost:5173│
+│                         │            │                         │
+│  ✅ MUST START FIRST!   │            │  ✅ START SECOND!       │
+│                         │            │                         │
+└─────────────────────────┘            └─────────────────────────┘
+         │                                        │
+         │                                        │
+         └────────────┬───────────────────────────┘
+                      │
+                      ▼
+              ┌───────────────┐
+              │               │
+              │  BOTH RUNNING │
+              │               │
+              └───────────────┘
+                      │
+                      ▼
+              Open Browser:
+         http://localhost:5173
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                            ⚠️  COMMON MISTAKE
+
+═══════════════════════════════════════════════════════════════════════════
+
+❌ WRONG: Starting only frontend
+   Result: 404 errors when trying to login/register
+
+❌ WRONG: Backend on wrong port
+   Result: Frontend can't connect to API
+
+❌ WRONG: Starting frontend first
+   Result: Frontend might grab port 3000
+
+✅ CORRECT: Start backend FIRST, then frontend
+   Result: Everything works!
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                          🔍 HOW TO VERIFY
+
+═══════════════════════════════════════════════════════════════════════════
+
+1. Check Backend:
+   $ curl http://localhost:3000/health
+   
+   ✅ Should return: {"status":"ok","timestamp":"..."}
+   ❌ Should NOT return: HTML code
+
+2. Check Frontend:
+   Open: http://localhost:5173
+   
+   ✅ Should show: HauntHub home page
+   ❌ Should NOT show: "Cannot GET /"
+
+3. Check Both Terminals:
+   
+   Terminal 1: Shows "🎃 HauntHub server running on port 3000"
+   Terminal 2: Shows "Local: http://localhost:5173/"
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                        📊 PORT ASSIGNMENTS
+
+═══════════════════════════════════════════════════════════════════════════
+
+Port 3000  →  Backend API (Express)
+Port 5173  →  Frontend (Vite/React)
+
+DO NOT CHANGE THESE unless you update both .env files!
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                      🎯 QUICK TROUBLESHOOTING
+
+═══════════════════════════════════════════════════════════════════════════
+
+Problem: 404 errors
+→ Backend is not running
+→ Solution: Start backend with "cd server && npm run dev"
+
+Problem: Port 3000 already in use
+→ Something else is using port 3000
+→ Solution: Run "start-dev.bat" (kills old processes)
+
+Problem: Can't connect to API
+→ Backend not on port 3000
+→ Solution: Check server/.env has PORT=3000
+
+Problem: Frontend won't start
+→ Dependencies not installed
+→ Solution: Run "npm install"
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+                          🎃 HAPPY HAUNTING! 👻
+
+═══════════════════════════════════════════════════════════════════════════
+

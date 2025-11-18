@@ -2,16 +2,33 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Ghost, Mail, Lock } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Implement authentication
-    navigate('/mansion');
+    setError('');
+    setLoading(true);
+    
+    try {
+      await login(email, password);
+      navigate('/mansion');
+    } catch (err: any) {
+      console.error('Login error:', err);
+      const errorMsg = err.response?.data?.error || 
+                       err.message ||
+                       'Login failed. Please check your credentials.';
+      setError(errorMsg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,13 +81,20 @@ export default function Login() {
             />
           </div>
 
+          {error && (
+            <div className="p-3 bg-red-900/50 border border-red-500 rounded-lg text-red-200 text-sm">
+              {error}
+            </div>
+          )}
+
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             type="submit"
-            className="w-full py-3 bg-haunted-purple text-white rounded-lg font-semibold hover:bg-opacity-90 transition-all"
+            disabled={loading}
+            className="w-full py-3 bg-haunted-purple text-white rounded-lg font-semibold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Enter the Mansion
+            {loading ? 'Entering...' : 'Enter the Mansion'}
           </motion.button>
         </form>
 

@@ -1,0 +1,182 @@
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                          👻 WELCOME TO HAUNTHUB 👻                        ║
+║                                                                           ║
+║                   Where Hackers Get Haunted Since 2025                    ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+                              .--.
+                            .'_:___".
+                            |__ --==|
+                            [  ]  :[|
+                            |__| I=[|
+                            / / ____|
+                           |-/.____.'
+                          /___\ /___\
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎃 QUICK START
+
+   1. Install dependencies:
+      > install.bat  (Windows)
+      > npm run install:all  (Mac/Linux)
+
+   2. Start the servers:
+      > start-dev.bat  (Windows - Automated)
+      OR manually:
+      > cd server && npm run dev  (Terminal 1)
+      > npm run dev               (Terminal 2)
+
+   3. Open your browser:
+      > http://localhost:5173
+
+   4. Register and start haunting!
+
+═══════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION
+
+   → INDEX.md              - Documentation index
+   → README.md             - Complete overview
+   → QUICKSTART.md         - Fast setup guide
+   → FEATURES.md           - Feature overview
+   → TROUBLESHOOTING.md    - Problem solving
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎮 GAME ROOMS
+
+   ✅ Phishing Crypt       - Detect haunted emails
+   ✅ Network Chamber      - Track ghost footprints
+   🔜 Password Vault       - Test your defenses
+   🔜 Malware Laboratory   - Analyze cursed files
+
+═══════════════════════════════════════════════════════════════════════════
+
+🛠️ TECH STACK
+
+   Frontend:  React + TypeScript + Three.js + Tailwind CSS
+   Backend:   Node.js + Express + JWT + bcrypt
+   Security:  OWASP best practices + Helmet + Rate limiting
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔒 SECURITY FEATURES
+
+   ✓ JWT Authentication
+   ✓ Password Hashing (bcrypt)
+   ✓ Input Validation (Zod)
+   ✓ XSS Prevention
+   ✓ Rate Limiting
+   ✓ CORS Protection
+   ✓ Secure Headers (Helmet)
+
+═══════════════════════════════════════════════════════════════════════════
+
+📊 PROJECT STATS
+
+   Total Files:        56+
+   Components:         6
+   Pages:              6
+   API Routes:         4
+   Lines of Code:      2000+
+   Documentation:      10 files
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 WHAT YOU CAN DO
+
+   • Register and create your ghost hunter profile
+   • Explore the 3D haunted mansion
+   • Play phishing detection challenges
+   • Analyze network traffic anomalies
+   • Earn points and level up
+   • Compete on the leaderboard
+   • Learn real cybersecurity skills
+
+═══════════════════════════════════════════════════════════════════════════
+
+🚀 DEVELOPMENT
+
+   npm run dev              Start frontend dev server
+   npm run dev:server       Start backend dev server
+   npm run build            Build for production
+   npm run test             Run tests
+   npm run lint             Check code quality
+   npm run type-check       Check TypeScript types
+
+═══════════════════════════════════════════════════════════════════════════
+
+🆘 NEED HELP?
+
+   1. Check TROUBLESHOOTING.md for common issues
+   2. Review SETUP.md for detailed instructions
+   3. See INDEX.md for documentation navigation
+   4. Check browser console for errors (F12)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎃 FEATURES
+
+   ✓ Full-stack authentication system
+   ✓ Interactive 3D mansion with Three.js
+   ✓ Two fully functional game rooms
+   ✓ Real-time scoring and leaderboard
+   ✓ Smooth animations with Framer Motion
+   ✓ Responsive Halloween-themed design
+   ✓ Secure API with OWASP practices
+   ✓ Comprehensive documentation
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 TIPS
+
+   • Use Chrome for best 3D performance
+   • Enable hardware acceleration for smooth animations
+   • Check both terminal windows for errors
+   • JWT tokens expire after 1 hour (re-login if needed)
+   • Scores reset when server restarts (mock database)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔮 COMING SOON
+
+   Phase 1: PostgreSQL database integration
+   Phase 2: AI-powered phishing generation
+   Phase 3: Password Vault & Malware Lab rooms
+   Phase 4: Multiplayer challenges
+   Phase 5: Achievement system
+
+═══════════════════════════════════════════════════════════════════════════
+
+📝 PROJECT STATUS
+
+   ✅ MVP Complete
+   ✅ Frontend Implemented
+   ✅ Backend Implemented
+   ✅ Security Configured
+   ✅ Documentation Complete
+   ✅ Ready for Testing
+
+═══════════════════════════════════════════════════════════════════════════
+
+                         🎃 HAPPY HAUNTING! 👻
+
+              Learn Cybersecurity • Have Fun • Compete • Level Up
+
+═══════════════════════════════════════════════════════════════════════════
+
+                    Built with 💜 for cybersecurity education
+                           Version 1.0.0 - 2025
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                    Ready to enter the haunted mansion?                    ║
+║                                                                           ║
+║                         Let the training begin!                           ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+

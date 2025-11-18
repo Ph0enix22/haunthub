@@ -1,35 +1,42 @@
 # Dependencies
 node_modules/
-/.pnp
-.pnp.js
+server/node_modules/
 
-# Testing
-/coverage
-
-# Production
-/build
-/dist
-
-# Misc
-.DS_Store
+# Environment variables
+.env
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.production
+server/.env
 
+# Build outputs
+dist/
+build/
+.vite/
+
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# IMPORTANT: DO NOT ignore .kiro folder for hackathon submission!
-# .kiro/
+# OS files
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+
+# Misc
+*.tsbuildinfo
+
+# Data storage
+data/
+*.db
+*.sqlite
