@@ -4,6 +4,7 @@ import { Key, CheckCircle, XCircle, ArrowLeft, Lightbulb, BookOpen } from 'lucid
 import { useNavigate } from 'react-router-dom';
 import { cryptoAPI } from '../services/api';
 import type { CryptoChallenge, ConceptQuestion } from '../types';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 export default function CryptoRoom() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function CryptoRoom() {
   const [score, setScore] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('medium');
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     if (mode === 'decrypt') {
@@ -63,9 +65,12 @@ export default function CryptoRoom() {
       setResult(response);
       if (response.correct) {
         setScore(score + 18);
+      } else {
+        triggerJumpscare('breach');
       }
     } catch (error) {
       console.error('Failed to submit:', error);
+      triggerJumpscare('critical');
     }
   };
 
@@ -77,9 +82,12 @@ export default function CryptoRoom() {
       setResult(response);
       if (response.correct) {
         setScore(score + 15);
+      } else {
+        triggerJumpscare('breach');
       }
     } catch (error) {
       console.error('Failed to submit:', error);
+      triggerJumpscare('critical');
     }
   };
 
@@ -107,6 +115,9 @@ export default function CryptoRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
+      {/* Jumpscare System */}
+      <Jumpscare {...jumpscareState} />
+      
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <button

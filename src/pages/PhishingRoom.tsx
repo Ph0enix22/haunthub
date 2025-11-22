@@ -4,6 +4,9 @@ import { Mail, AlertTriangle, CheckCircle, XCircle, ArrowLeft } from 'lucide-rea
 import { useNavigate } from 'react-router-dom';
 import { phishingAPI } from '../services/api';
 import type { PhishingEmail } from '../types';
+import HorrorEffects from '../components/HorrorEffects';
+import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 export default function PhishingRoom() {
   const navigate = useNavigate();
@@ -12,6 +15,8 @@ export default function PhishingRoom() {
   const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
   const [result, setResult] = useState<{ correct: boolean; message: string } | null>(null);
   const [score, setScore] = useState(0);
+  const { trigger, message, triggerHorror, clearHorror } = useHorrorTrigger();
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     loadChallenge();
@@ -39,9 +44,14 @@ export default function PhishingRoom() {
       setResult(response);
       if (response.correct) {
         setScore(score + 10);
+      } else {
+        // TRIGGER JUMPSCARE ON WRONG ANSWER
+        triggerJumpscare('phishing');
+        triggerHorror('phishing', '🎣 You fell for the phishing trap! The attacker has your data!');
       }
     } catch (error) {
       console.error('Failed to submit answer:', error);
+      triggerHorror('error', '💀 System error! Something went terribly wrong!');
     }
   };
 
@@ -60,6 +70,12 @@ export default function PhishingRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
+      {/* Jumpscare System */}
+      <Jumpscare {...jumpscareState} />
+      
+      {/* Horror Effects Overlay - Only shows on errors */}
+      <HorrorEffects trigger={trigger} message={message} onComplete={clearHorror} />
+      
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <button

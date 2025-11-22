@@ -4,6 +4,7 @@ import { Network, Activity, AlertTriangle, CheckCircle, ArrowLeft } from 'lucide
 import { useNavigate } from 'react-router-dom';
 import { networkAPI } from '../services/api';
 import type { NetworkAnomaly } from '../types';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 export default function NetworkRoom() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function NetworkRoom() {
   const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
   const [result, setResult] = useState<{ correct: boolean; message: string } | null>(null);
   const [score, setScore] = useState(0);
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     loadAnomaly();
@@ -39,9 +41,12 @@ export default function NetworkRoom() {
       setResult(response);
       if (response.correct) {
         setScore(score + 15);
+      } else {
+        triggerJumpscare('exploit');
       }
     } catch (error) {
       console.error('Failed to submit answer:', error);
+      triggerJumpscare('critical');
     }
   };
 
@@ -60,6 +65,9 @@ export default function NetworkRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
+      {/* Jumpscare System */}
+      <Jumpscare {...jumpscareState} />
+      
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <button

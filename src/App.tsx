@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Mansion from './pages/Mansion';
+import Rooms from './pages/Rooms';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import PhishingRoom from './pages/PhishingRoom';
@@ -13,6 +14,9 @@ import MalwareRoom from './pages/MalwareRoom';
 import CryptoRoom from './pages/CryptoRoom';
 import RedTeamRoom from './pages/RedTeamRoom';
 import SocialEngRoom from './pages/SocialEngRoom';
+import TerminalRoom from './pages/TerminalRoom';
+import WebSecRoom from './pages/WebSecRoom';
+import APISecRoom from './pages/APISecRoom';
 
 function App() {
   return (
@@ -33,6 +37,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <Mansion />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/rooms" 
+              element={
+                <ProtectedRoute>
+                  <Rooms />
                 </ProtectedRoute>
               } 
             />
@@ -89,6 +101,30 @@ function App() {
               element={
                 <ProtectedRoute>
                   <SocialEngRoom />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/room/terminal" 
+              element={
+                <ProtectedRoute>
+                  <TerminalRoom />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/room/websec" 
+              element={
+                <ProtectedRoute>
+                  <WebSecRoom />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/room/apisec" 
+              element={
+                <ProtectedRoute>
+                  <APISecRoom />
                 </ProtectedRoute>
               } 
             />

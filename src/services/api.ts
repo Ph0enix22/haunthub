@@ -176,4 +176,60 @@ export const redTeamAPI = {
   },
 };
 
+export const terminalAPI = {
+  executeCommand: async (command: string, currentPath: string) => {
+    const response = await api.post('/terminal/execute', { command, currentPath });
+    return response.data;
+  },
+  
+  getFileSystem: async () => {
+    const response = await api.get('/terminal/filesystem');
+    return response.data;
+  },
+};
+
+export const webSecAPI = {
+  getQuests: async () => {
+    const response = await api.get('/websec/quests');
+    return response.data;
+  },
+  
+  getChallenge: async (questId: string) => {
+    const response = await api.get(`/websec/challenge/${questId}`);
+    return response.data;
+  },
+  
+  submitAnswer: async (challengeId: string, selectedAnswer: number) => {
+    const response = await api.post('/websec/submit', { challengeId, selectedAnswer });
+    return response.data;
+  },
+  
+  getStats: async () => {
+    const response = await api.get('/websec/stats');
+    return response.data;
+  },
+};
+
+export const apiSecAPI = {
+  getLevels: async () => {
+    const response = await api.get('/apisec/levels');
+    return response.data;
+  },
+  
+  getChallenge: async (levelId: string) => {
+    const response = await api.get(`/apisec/challenge/${levelId}`);
+    return response.data;
+  },
+  
+  submitAnswer: async (challengeId: string, selectedAnswer: number) => {
+    const response = await api.post('/apisec/submit', { challengeId, selectedAnswer });
+    return response.data;
+  },
+  
+  getStats: async () => {
+    const response = await api.get('/apisec/stats');
+    return response.data;
+  },
+};
+
 export default api;

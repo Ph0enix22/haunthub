@@ -12,6 +12,9 @@ import malwareRoutes from './routes/malware.js';
 import cryptoRoutes from './routes/crypto.js';
 import redteamRoutes from './routes/redteam.js';
 import socialengRoutes from './routes/socialeng.js';
+import terminalRoutes from './routes/terminal.js';
+import websecRoutes from './routes/websec.js';
+import apisecRoutes from './routes/apisec.js';
 
 dotenv.config();
 
@@ -46,6 +49,9 @@ app.use('/api/malware', malwareRoutes);
 app.use('/api/crypto', cryptoRoutes);
 app.use('/api/redteam', redteamRoutes);
 app.use('/api/socialeng', socialengRoutes);
+app.use('/api/terminal', terminalRoutes);
+app.use('/api/websec', websecRoutes);
+app.use('/api/apisec', apisecRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

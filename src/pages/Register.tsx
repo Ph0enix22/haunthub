@@ -40,84 +40,109 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-haunted-dark to-black py-12">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-black via-haunted-dark to-black py-12 relative overflow-hidden">
+      {/* Background effects */}
+      <div className="fixed inset-0 bg-gradient-to-b from-transparent to-black opacity-50" style={{ zIndex: 0 }} />
+      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 1 }}>
+        <div className="fog-effect opacity-20" />
+      </div>
+      
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-gray-900 p-8 rounded-lg box-glow max-w-md w-full mx-4"
+        initial={{ opacity: 0, scale: 0.8, y: 50 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        className="haunted-card p-10 rounded-2xl nightmare-glow shadow-creature max-w-md w-full mx-4 relative overflow-hidden"
+        style={{ zIndex: 10 }}
       >
-        <div className="text-center mb-8">
+        <div className="fog-effect opacity-30" />
+        
+        <div className="text-center mb-8 relative z-10">
           <motion.div
-            animate={{ y: [0, -10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
+            animate={{ 
+              y: [0, -15, 0],
+              rotate: [0, 10, -10, 0]
+            }}
+            transition={{ duration: 3, repeat: Infinity }}
             className="inline-block mb-4"
           >
-            <Ghost className="w-16 h-16 text-haunted-orange" />
+            <Ghost className="w-20 h-20 text-haunted-orange drop-shadow-[0_0_20px_rgba(249,115,22,1)]" />
           </motion.div>
-          <h2 className="text-3xl font-bold text-haunted-purple">Join HauntHub</h2>
-          <p className="text-gray-400 mt-2">Begin your haunted journey...</p>
+          <motion.h2 
+            className="text-4xl font-black blood-text creepy-text mb-2"
+            animate={{ 
+              textShadow: [
+                '0 0 10px #dc2626, 0 0 20px #dc2626',
+                '0 0 20px #dc2626, 0 0 40px #dc2626',
+                '0 0 10px #dc2626, 0 0 20px #dc2626'
+              ]
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            💀 SIGN YOUR SOUL 💀
+          </motion.h2>
+          <div className="blood-drip mb-3" />
+          <p className="text-gray-300 text-lg creepy-text">⚠️ No turning back... ⚠️</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">
-              <User className="inline-block w-4 h-4 mr-2" />
-              Name
+            <label className="block text-sm font-bold mb-2 text-gray-300 creepy-text">
+              <User className="inline-block w-5 h-5 mr-2 drop-shadow-[0_0_5px_rgba(139,92,246,0.8)]" />
+              YOUR NAME
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-haunted-purple transition-colors"
-              placeholder="Ghost Hunter"
+              className="w-full px-4 py-3 bg-black border-2 border-haunted-purple rounded-lg focus:outline-none focus:border-red-600 transition-all text-white haunted-glow"
+              placeholder="The Damned One"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">
-              <Mail className="inline-block w-4 h-4 mr-2" />
-              Email
+            <label className="block text-sm font-bold mb-2 text-gray-300 creepy-text">
+              <Mail className="inline-block w-5 h-5 mr-2 drop-shadow-[0_0_5px_rgba(139,92,246,0.8)]" />
+              EMAIL ADDRESS
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-haunted-purple transition-colors"
-              placeholder="ghost@haunthub.com"
+              className="w-full px-4 py-3 bg-black border-2 border-haunted-purple rounded-lg focus:outline-none focus:border-red-600 transition-all text-white haunted-glow"
+              placeholder="your.soul@haunthub.com"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">
-              <Lock className="inline-block w-4 h-4 mr-2" />
-              Password
+            <label className="block text-sm font-bold mb-2 text-gray-300 creepy-text">
+              <Lock className="inline-block w-5 h-5 mr-2 drop-shadow-[0_0_5px_rgba(139,92,246,0.8)]" />
+              SECRET PASSWORD
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-haunted-purple transition-colors"
+              className="w-full px-4 py-3 bg-black border-2 border-haunted-purple rounded-lg focus:outline-none focus:border-red-600 transition-all text-white haunted-glow"
               placeholder="••••••••"
               required
               minLength={8}
             />
-            <p className="text-xs text-gray-400 mt-1">
-              Must be at least 8 characters
+            <p className="text-xs text-gray-500 mt-1 font-bold">
+              ⚠️ Minimum 8 characters required
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">
-              <Lock className="inline-block w-4 h-4 mr-2" />
-              Confirm Password
+            <label className="block text-sm font-bold mb-2 text-gray-300 creepy-text">
+              <Lock className="inline-block w-5 h-5 mr-2 drop-shadow-[0_0_5px_rgba(139,92,246,0.8)]" />
+              CONFIRM PASSWORD
             </label>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-haunted-purple transition-colors"
+              className="w-full px-4 py-3 bg-black border-2 border-haunted-purple rounded-lg focus:outline-none focus:border-red-600 transition-all text-white haunted-glow"
               placeholder="••••••••"
               required
               minLength={8}
@@ -125,38 +150,44 @@ export default function Register() {
           </div>
 
           {error && (
-            <div className="p-3 bg-red-900/50 border border-red-500 rounded-lg text-red-200 text-sm">
-              {error}
-            </div>
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="p-4 nightmare-glow border-2 border-red-600 rounded-lg text-red-200 text-sm font-bold creepy-text"
+            >
+              ⚠️ {error}
+            </motion.div>
           )}
 
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-haunted-purple text-white rounded-lg font-semibold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-4 eerie-button rounded-xl font-black text-lg nightmare-glow disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Creating Account...' : 'Create Account'}
+            {loading ? '🕷️ BINDING YOUR SOUL...' : '💀 SIGN THE CONTRACT 💀'}
           </motion.button>
         </form>
 
-        <div className="mt-6 text-center">
-          <button
+        <div className="mt-6 text-center relative z-10">
+          <motion.button
             onClick={() => navigate('/login')}
-            className="text-haunted-orange hover:underline"
+            whileHover={{ scale: 1.05 }}
+            className="text-haunted-orange hover:text-red-500 font-bold creepy-text text-lg"
           >
-            Already have an account? Sign in
-          </button>
+            👻 Already Cursed? Enter Here
+          </motion.button>
         </div>
 
-        <div className="mt-4 text-center">
-          <button
+        <div className="mt-4 text-center relative z-10">
+          <motion.button
             onClick={() => navigate('/')}
-            className="text-gray-400 hover:text-white transition-colors"
+            whileHover={{ scale: 1.05 }}
+            className="text-gray-400 hover:text-white transition-colors font-bold"
           >
-            ← Back to Home
-          </button>
+            ← Escape While You Can
+          </motion.button>
         </div>
       </motion.div>
     </div>

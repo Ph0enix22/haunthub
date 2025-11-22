@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Swords, Shield, Skull, Target, Zap, Clock, Award, ArrowLeft, AlertTriangle, CheckCircle, XCircle, Flame } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { redTeamAPI } from '../services/api';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 export default function RedTeamRoom() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export default function RedTeamRoom() {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [particles, setParticles] = useState<any[]>([]);
   const [blueActions, setBlueActions] = useState<string[]>(['', '', '']);
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   // Timer effect
   useEffect(() => {
