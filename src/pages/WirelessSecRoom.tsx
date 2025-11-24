@@ -278,7 +278,7 @@ export default function WirelessSecRoom() {
         setCapturedHandshakes(0);
         setTargetHandshakes(8); // MORE handshakes needed
         generateAccessPoints(1);
-        startPacketCapture();
+        // Packets will auto-generate via useEffect
         break;
       case 'deauth_defense':
         setTimeLeft(90); // Less time
@@ -286,7 +286,7 @@ export default function WirelessSecRoom() {
         setBlockedAttacks(0);
         setActiveAttack(null);
         generateAccessPoints(1);
-        startDeauthAttacks();
+        // Attacks will auto-start via useEffect
         break;
       case 'wps_crack':
         setTimeLeft(60); // Less time
@@ -299,16 +299,18 @@ export default function WirelessSecRoom() {
   };
 
   // Packet Capture Mode - capture WPA handshakes (HARDER)
-  const startPacketCapture = () => {
+  useEffect(() => {
+    if (!gameStarted || gameMode !== 'packet_capture') return;
+    
+    // Generate APs first
+    if (accessPoints.length === 0) {
+      generateAccessPoints(level);
+    }
+    
     const captureInterval = setInterval(() => {
-      if (!gameStarted) {
-        clearInterval(captureInterval);
-        return;
-      }
-      
       // Random packet appears - MUCH FASTER
       const randomAP = accessPoints[Math.floor(Math.random() * accessPoints.length)];
-      if (randomAP && randomAP.discovered) {
+      if (randomAP) {
         // Handshakes are RARE (10% chance)
         const rand = Math.random();
         const packetTypes: PacketCapture['type'][] = 
@@ -328,7 +330,9 @@ export default function WirelessSecRoom() {
         setPackets(prev => [...prev.slice(-30), newPacket]); // Keep last 30 packets
       }
     }, 800); // FASTER packet generation
-  };
+    
+    return () => clearInterval(captureInterval);
+  }, [gameStarted, gameMode, accessPoints, level]);
 
   const captureHandshake = (packet: PacketCapture) => {
     if (packet.type === 'handshake') {
@@ -358,37 +362,44 @@ export default function WirelessSecRoom() {
   };
 
   // Deauth Defense Mode - block deauth attacks (MUCH HARDER)
-  const startDeauthAttacks = () => {
+  useEffect(() => {
+    if (!gameStarted || gameMode !== 'deauth_defense') return;
+    
     const attackInterval = setInterval(() => {
-      if (!gameStarted) {
-        clearInterval(attackInterval);
-        return;
-      }
-      
       // Attacks can come from ANY AP (not just rogues)
-      const randomAP = accessPoints[Math.floor(Math.random() * accessPoints.length)];
-      if (randomAP && randomAP.discovered) {
+      const discoveredAPs = accessPoints.filter(ap => ap.discovered);
+      if (discoveredAPs.length === 0) return;
+      
+      const randomAP = discoveredAPs[Math.floor(Math.random() * discoveredAPs.length)];
+      if (randomAP) {
         setActiveAttack(randomAP.id);
         
         // Auto-fail if not blocked in 2 seconds (FASTER!)
         setTimeout(() => {
-          if (activeAttack === randomAP.id) {
-            setLives(lives - 1);
-            setActiveAttack(null);
-            triggerJumpscare('firewall_disabled', {
-              cveNumber: 'CVE-2024-DEAUTH',
-              attackVector: 'Deauthentication attack disconnected all clients',
-              mitigation: 'Enable 802.11w (Management Frame Protection)'
-            });
-            
-            if (lives - 1 <= 0) {
-              setGameStarted(false);
+          setActiveAttack(prev => {
+            if (prev === randomAP.id) {
+              setLives(l => {
+                const newLives = l - 1;
+                if (newLives <= 0) {
+                  setGameStarted(false);
+                }
+                return newLives;
+              });
+              triggerJumpscare('firewall_disabled', {
+                cveNumber: 'CVE-2024-DEAUTH',
+                attackVector: 'Deauthentication attack disconnected all clients',
+                mitigation: 'Enable 802.11w (Management Frame Protection)'
+              });
+              return null;
             }
-          }
+            return prev;
+          });
         }, 2000); // ONLY 2 SECONDS!
       }
     }, 5000); // Attacks come MORE FREQUENTLY
-  };
+    
+    return () => clearInterval(attackInterval);
+  }, [gameStarted, gameMode, accessPoints, triggerJumpscare]);
 
   const blockDeauthAttack = () => {
     if (activeAttack !== null) {
@@ -960,15 +971,47 @@ export default function WirelessSecRoom() {
       ) : gameMode === 'packet_capture' ? (
         // PACKET CAPTURE MODE - Completely Different UI
         <div className="max-w-6xl mx-auto">
+          {/* Tutorial Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-6 mb-6 border-2 border-blue-400"
+          >
+            <div className="flex items-start gap-4">
+              <Activity className="w-12 h-12 text-white flex-shrink-0" />
+              <div className="flex-1">
+                <h3 className="text-2xl font-bold text-white mb-3">🎯 HOW TO PLAY PACKET CAPTURE</h3>
+                <div className="grid grid-cols-3 gap-4 text-sm">
+                  <div className="bg-green-900/50 border-2 border-green-400 rounded p-3">
+                    <div className="text-green-300 font-bold mb-2">✅ CLICK THESE:</div>
+                    <div className="text-white">GREEN packets labeled "HANDSHAKE"</div>
+                    <div className="text-green-400 mt-2 text-xs">These give you points!</div>
+                  </div>
+                  <div className="bg-red-900/50 border-2 border-red-400 rounded p-3">
+                    <div className="text-red-300 font-bold mb-2">❌ DON'T CLICK:</div>
+                    <div className="text-white">RED or GRAY packets</div>
+                    <div className="text-red-400 mt-2 text-xs">Wrong click = lose life!</div>
+                  </div>
+                  <div className="bg-yellow-900/50 border-2 border-yellow-400 rounded p-3">
+                    <div className="text-yellow-300 font-bold mb-2">⚡ BE FAST:</div>
+                    <div className="text-white">Handshakes are RARE (10%)</div>
+                    <div className="text-yellow-400 mt-2 text-xs">Click immediately!</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
           <div className="bg-gray-800 border-2 border-blue-500 rounded-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-3xl font-bold text-blue-500 mb-2">📡 LIVE PACKET STREAM</h2>
-                <p className="text-gray-400">Click GREEN handshake packets to capture them!</p>
+                <p className="text-gray-400">Watch for GREEN packets - click them fast!</p>
               </div>
               <div className="text-right">
                 <div className="text-sm text-gray-400">Captured</div>
                 <div className="text-4xl font-bold text-green-500">{capturedHandshakes} / {targetHandshakes}</div>
+                <div className="text-xs text-yellow-500 mt-1">Need {targetHandshakes - capturedHandshakes} more!</div>
               </div>
             </div>
 
@@ -1043,64 +1086,140 @@ export default function WirelessSecRoom() {
       ) : gameMode === 'deauth_defense' ? (
         // DEAUTH DEFENSE MODE - Completely Different UI
         <div className="max-w-6xl mx-auto">
+          {/* Tutorial Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-gradient-to-r from-red-600 to-orange-600 rounded-lg p-6 mb-6 border-2 border-red-400"
+          >
+            <div className="flex items-start gap-4">
+              <AlertTriangle className="w-12 h-12 text-white flex-shrink-0 animate-pulse" />
+              <div className="flex-1">
+                <h3 className="text-2xl font-bold text-white mb-3">🎯 HOW TO PLAY DEAUTH DEFENSE</h3>
+                <div className="grid grid-cols-4 gap-3 text-sm">
+                  <div className="bg-blue-900/50 border-2 border-blue-400 rounded p-3">
+                    <div className="text-blue-300 font-bold mb-2">1️⃣ SCAN FIRST</div>
+                    <div className="text-white text-xs">Click "Scan Network" immediately</div>
+                  </div>
+                  <div className="bg-purple-900/50 border-2 border-purple-400 rounded p-3">
+                    <div className="text-purple-300 font-bold mb-2">2️⃣ MEMORIZE</div>
+                    <div className="text-white text-xs">Study which APs are rogues</div>
+                  </div>
+                  <div className="bg-yellow-900/50 border-2 border-yellow-400 rounded p-3">
+                    <div className="text-yellow-300 font-bold mb-2">3️⃣ WAIT</div>
+                    <div className="text-white text-xs">Attacks will appear as RED ALERTS</div>
+                  </div>
+                  <div className="bg-green-900/50 border-2 border-green-400 rounded p-3">
+                    <div className="text-green-300 font-bold mb-2">4️⃣ DECIDE</div>
+                    <div className="text-white text-xs">Only block if it's a ROGUE!</div>
+                  </div>
+                </div>
+                <div className="mt-3 bg-red-900/50 border border-red-400 rounded p-2 text-center">
+                  <span className="text-red-300 font-bold">⚠️ WARNING: </span>
+                  <span className="text-white text-sm">Blocking legitimate AP = LOSE LIFE! You have 2 seconds to decide!</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
           <div className="bg-gray-800 border-2 border-red-500 rounded-lg p-6">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-3xl font-bold text-red-500 mb-2">🛡️ DEAUTH DEFENSE STATION</h2>
-                <p className="text-gray-400">Identify rogues FIRST, then block their attacks!</p>
+                <p className="text-gray-400">Memorize rogues, then block their attacks!</p>
               </div>
               <div className="text-right">
                 <div className="text-sm text-gray-400">Blocked</div>
                 <div className="text-4xl font-bold text-green-500">{blockedAttacks} / {8 + level * 3}</div>
+                <div className="text-xs text-yellow-500 mt-1">Need {8 + level * 3 - blockedAttacks} more!</div>
               </div>
             </div>
 
-            {/* Scan Button */}
-            <div className="mb-6 flex justify-center">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={scanNetwork}
-                disabled={scanning || scanCount <= 0}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white font-bold py-4 px-12 rounded-lg text-xl"
-              >
-                <Radio className={`w-6 h-6 inline mr-2 ${scanning ? 'animate-spin' : ''}`} />
-                {scanning ? 'Scanning...' : scanCount <= 0 ? 'No Scans Left' : `Scan Network (${scanCount} left)`}
-              </motion.button>
+            {/* Scan Button with Warning */}
+            <div className="mb-6">
+              {accessPoints.filter(ap => ap.discovered).length === 0 && (
+                <motion.div
+                  animate={{ scale: [1, 1.05, 1] }}
+                  transition={{ duration: 1, repeat: Infinity }}
+                  className="bg-yellow-900/50 border-2 border-yellow-500 rounded-lg p-4 mb-4 text-center"
+                >
+                  <div className="text-yellow-500 font-bold text-xl mb-2">⚠️ SCAN FIRST!</div>
+                  <div className="text-white">You must scan the network before attacks begin. Click the button below!</div>
+                </motion.div>
+              )}
+              <div className="flex justify-center">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={scanNetwork}
+                  disabled={scanning || scanCount <= 0}
+                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 text-white font-bold py-4 px-12 rounded-lg text-xl"
+                >
+                  <Radio className={`w-6 h-6 inline mr-2 ${scanning ? 'animate-spin' : ''}`} />
+                  {scanning ? 'Scanning...' : scanCount <= 0 ? 'No Scans Left' : `Scan Network (${scanCount} left)`}
+                </motion.button>
+              </div>
             </div>
 
             {/* AP List - Memorize which are rogues! */}
             <div className="bg-gray-900 rounded-lg p-4 mb-6">
-              <h3 className="text-xl font-bold text-white mb-4">📋 Access Points (Memorize Rogues!)</h3>
+              <h3 className="text-xl font-bold text-white mb-4">📋 Access Points - Study Carefully!</h3>
+              <div className="mb-3 bg-yellow-900/30 border border-yellow-500 rounded p-2 text-xs">
+                <span className="text-yellow-500 font-bold">💡 ROGUE CLUES: </span>
+                <span className="text-gray-300">Unknown vendor • Short uptime • Non-standard channel • WEP/Open encryption</span>
+              </div>
               <div className="grid grid-cols-2 gap-3 max-h-[300px] overflow-y-auto">
-                {accessPoints.filter(ap => ap.discovered).map((ap) => (
-                  <motion.div
-                    key={ap.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className={`p-3 rounded-lg border-2 ${
-                      activeAttack === ap.id
-                        ? 'border-red-500 bg-red-900/50 animate-pulse'
-                        : 'border-gray-600 bg-gray-800'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-white font-bold text-sm">{ap.ssid}</span>
-                      <span className={`text-xs px-2 py-1 rounded ${
-                        ap.encryption === 'WPA2' || ap.encryption === 'WPA3'
-                          ? 'bg-green-600'
-                          : 'bg-red-600'
-                      }`}>
-                        {ap.encryption}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-400 space-y-1">
-                      <div>Vendor: {ap.vendor}</div>
-                      <div>Uptime: {ap.uptime}</div>
-                      <div>Channel: {ap.channel}</div>
-                    </div>
-                  </motion.div>
-                ))}
+                {accessPoints.filter(ap => ap.discovered).map((ap) => {
+                  // Calculate suspicion score
+                  const isUnknownVendor = ['Unknown', 'Generic', 'Raspberry Pi', 'ESP8266'].includes(ap.vendor);
+                  const isShortUptime = ap.uptime.includes('h') && !ap.uptime.includes('d');
+                  const isWeakEncryption = ap.encryption === 'WEP' || ap.encryption === 'Open';
+                  const isNonStandardChannel = ![1, 6, 11].includes(ap.channel);
+                  
+                  const suspicionLevel = [isUnknownVendor, isShortUptime, isWeakEncryption, isNonStandardChannel].filter(Boolean).length;
+                  
+                  return (
+                    <motion.div
+                      key={ap.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      className={`p-3 rounded-lg border-2 relative ${
+                        activeAttack === ap.id
+                          ? 'border-red-500 bg-red-900/50 animate-pulse'
+                          : suspicionLevel >= 2
+                          ? 'border-orange-500 bg-orange-900/20'
+                          : 'border-gray-600 bg-gray-800'
+                      }`}
+                    >
+                      {suspicionLevel >= 2 && (
+                        <div className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded font-bold">
+                          SUSPICIOUS
+                        </div>
+                      )}
+                      <div className="flex justify-between items-start mb-2">
+                        <span className="text-white font-bold text-sm">{ap.ssid}</span>
+                        <span className={`text-xs px-2 py-1 rounded ${
+                          ap.encryption === 'WPA2' || ap.encryption === 'WPA3'
+                            ? 'bg-green-600'
+                            : 'bg-red-600'
+                        }`}>
+                          {ap.encryption}
+                        </span>
+                      </div>
+                      <div className="text-xs space-y-1">
+                        <div className={isUnknownVendor ? 'text-red-400 font-bold' : 'text-gray-400'}>
+                          Vendor: {ap.vendor} {isUnknownVendor && '⚠️'}
+                        </div>
+                        <div className={isShortUptime ? 'text-red-400 font-bold' : 'text-gray-400'}>
+                          Uptime: {ap.uptime} {isShortUptime && '⚠️'}
+                        </div>
+                        <div className={isNonStandardChannel ? 'text-red-400 font-bold' : 'text-gray-400'}>
+                          Channel: {ap.channel} {isNonStandardChannel && '⚠️'}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
 
