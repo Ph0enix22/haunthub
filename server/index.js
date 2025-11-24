@@ -15,6 +15,7 @@ import socialengRoutes from './routes/socialeng.js';
 import terminalRoutes from './routes/terminal.js';
 import websecRoutes from './routes/websec.js';
 import apisecRoutes from './routes/apisec.js';
+import wirelessRoutes from './routes/wireless.js';
 
 dotenv.config();
 
@@ -52,6 +53,7 @@ app.use('/api/socialeng', socialengRoutes);
 app.use('/api/terminal', terminalRoutes);
 app.use('/api/websec', websecRoutes);
 app.use('/api/apisec', apisecRoutes);
+app.use('/api/wireless', wirelessRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

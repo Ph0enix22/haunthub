@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Terminal as TerminalIcon, ArrowLeft, Zap, Award } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { terminalAPI } from '../services/api';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 interface CommandHistory {
   command: string;
@@ -20,6 +21,7 @@ export default function TerminalRoom() {
   const [loading, setLoading] = useState(false);
   const terminalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -90,6 +92,13 @@ Ready to haunt some commands! 👻
 
       setCommandCount(prev => prev + 1);
     } catch (error: any) {
+      // CRITICAL JUMPSCARE on dangerous command!
+      if (error.message && error.message.includes('dangerous')) {
+        triggerJumpscare('critical');
+      } else {
+        triggerJumpscare('exploit');
+      }
+      
       setHistory(prev => [...prev, {
         command: cmd,
         output: `Error: ${error.response?.data?.error || 'Command execution failed'}`,
@@ -113,6 +122,9 @@ Ready to haunt some commands! 👻
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
+      {/* ZOMBIE JUMPSCARE System */}
+      <Jumpscare {...jumpscareState} />
+      
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-6">
         <div className="flex items-center justify-between">

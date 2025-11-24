@@ -8,6 +8,7 @@ import {
 import SocialEngStats from '../components/SocialEngStats';
 import { useNavigate } from 'react-router-dom';
 import { socialEngAPI } from '../services/api';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 interface Scenario {
   id: string;
@@ -37,6 +38,7 @@ export default function SocialEngRoom() {
   const [showHint, setShowHint] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [userStats, setUserStats] = useState<any>(null);
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   // Timer
   useEffect(() => {
@@ -104,6 +106,8 @@ export default function SocialEngRoom() {
         setScore(score + data.points);
       } else {
         setStreak(0);
+        // GHOST JUMPSCARE on social engineering failure!
+        triggerJumpscare('phishing');
       }
       
       setResult(data);
@@ -112,6 +116,7 @@ export default function SocialEngRoom() {
       loadStats();
     } catch (error) {
       console.error('Failed to submit:', error);
+      triggerJumpscare('critical');
     } finally {
       setLoading(false);
     }
@@ -157,6 +162,9 @@ export default function SocialEngRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8 relative overflow-hidden">
+      {/* GHOST JUMPSCARE System */}
+      <Jumpscare {...jumpscareState} />
+      
       {/* Animated background pattern */}
       <div className="absolute inset-0 opacity-5">
         <motion.div

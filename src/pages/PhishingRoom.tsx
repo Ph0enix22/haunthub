@@ -7,6 +7,7 @@ import type { PhishingEmail } from '../types';
 import HorrorEffects from '../components/HorrorEffects';
 import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import { DimensionalTear, useDimensionalTear } from '../components/DimensionalTear';
 
 export default function PhishingRoom() {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ export default function PhishingRoom() {
   const [score, setScore] = useState(0);
   const { trigger, message, triggerHorror, clearHorror } = useHorrorTrigger();
   const { jumpscareState, triggerJumpscare } = useJumpscare();
+  const { isOpen: tearIsOpen, checkForTear, closeTear } = useDimensionalTear(250); // Trigger at 250 points
 
   useEffect(() => {
     loadChallenge();
@@ -43,7 +45,9 @@ export default function PhishingRoom() {
       const response = await phishingAPI.submitAnswer(email.id, selectedAnswer);
       setResult(response);
       if (response.correct) {
-        setScore(score + 10);
+        const newScore = score + 10;
+        setScore(newScore);
+        checkForTear(newScore); // Check if dimensional tear should open
       } else {
         // TRIGGER JUMPSCARE ON WRONG ANSWER
         triggerJumpscare('phishing');
@@ -72,6 +76,19 @@ export default function PhishingRoom() {
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
       {/* Jumpscare System */}
       <Jumpscare {...jumpscareState} />
+      
+      {/* Dimensional Tear - Hidden Quest */}
+      <DimensionalTear
+        isOpen={tearIsOpen}
+        onEnter={() => {
+          closeTear();
+          // TODO: Navigate to hidden quest or trigger special challenge
+          alert('🌀 HIDDEN QUEST ACTIVATED! (Implementation coming soon)');
+        }}
+        onClose={closeTear}
+        questTitle="THE PHANTOM PHISHER"
+        questDescription="A legendary hacker has breached the dimensional barrier. Their phishing emails are so sophisticated, even security experts fall for them. Can you identify the impossible-to-detect threats?"
+      />
       
       {/* Horror Effects Overlay - Only shows on errors */}
       <HorrorEffects trigger={trigger} message={message} onComplete={clearHorror} />

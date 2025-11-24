@@ -1,6 +1,15 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Skull, Ghost, Zap, AlertTriangle, Bug, Flame } from 'lucide-react';
+import { 
+  RingGirl, 
+  GrudgeGhost, 
+  Pennywise, 
+  ExorcistFace, 
+  RedDemon, 
+  BughuulFace, 
+  ValakNun 
+} from './HorrorImages';
 
 interface JumpscareProps {
   trigger: boolean;
@@ -10,16 +19,31 @@ interface JumpscareProps {
 
 export function Jumpscare({ trigger, type, onComplete }: JumpscareProps) {
   const [isActive, setIsActive] = useState(false);
+  const [horrorEntity, setHorrorEntity] = useState<number>(0);
+  const [staticIntensity, setStaticIntensity] = useState(0);
 
   useEffect(() => {
     if (trigger) {
       setIsActive(true);
+      // Randomly select a horror entity (0-9 for variety)
+      setHorrorEntity(Math.floor(Math.random() * 10));
+      
+      // Simulate static/VHS effect
+      const staticInterval = setInterval(() => {
+        setStaticIntensity(Math.random());
+      }, 50);
+      
       // Play sound effect (if you add audio)
       const timer = setTimeout(() => {
         setIsActive(false);
+        clearInterval(staticInterval);
         onComplete?.();
-      }, 2000);
-      return () => clearTimeout(timer);
+      }, 2000); // Reduced to 2s for more impact
+      
+      return () => {
+        clearTimeout(timer);
+        clearInterval(staticInterval);
+      };
     }
   }, [trigger, onComplete]);
 
@@ -59,7 +83,7 @@ export function Jumpscare({ trigger, type, onComplete }: JumpscareProps) {
           text: 'PHISHING TRAP!',
           subtext: 'CREDENTIALS STOLEN',
           emoji: '👻',
-          shake: false
+          shake: true
         };
       case 'exploit':
         return {
@@ -86,7 +110,8 @@ export function Jumpscare({ trigger, type, onComplete }: JumpscareProps) {
           text: 'ATTACK!',
           subtext: 'DANGER',
           emoji: '💀',
-          shake: true
+          shake: true,
+          ghost: true
         };
     }
   };
@@ -98,16 +123,73 @@ export function Jumpscare({ trigger, type, onComplete }: JumpscareProps) {
     <AnimatePresence>
       {isActive && (
         <>
+          {/* GAME-QUALITY EFFECTS - SCP/FNAF Style */}
+          
+          {/* Static/VHS Noise Overlay */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: staticIntensity * 0.3 }}
+            className="fixed inset-0 z-[9996] pointer-events-none"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' /%3E%3C/svg%3E")`,
+              backgroundSize: '200px 200px',
+              mixBlendMode: 'overlay'
+            }}
+          />
+
+          {/* VHS Scan Lines */}
+          <div className="fixed inset-0 z-[9997] pointer-events-none">
+            {[...Array(50)].map((_, i) => (
+              <motion.div
+                key={`scan-${i}`}
+                animate={{ opacity: [0.1, 0.3, 0.1] }}
+                transition={{ duration: 0.1, repeat: Infinity, delay: i * 0.02 }}
+                className="absolute w-full h-1 bg-white"
+                style={{
+                  top: `${i * 2}%`,
+                  mixBlendMode: 'overlay'
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Red Vignette (Blood Effect) */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 0.8, 0.6] }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[9998] pointer-events-none"
+            style={{
+              background: 'radial-gradient(circle at center, transparent 0%, rgba(139, 0, 0, 0.9) 100%)',
+              boxShadow: 'inset 0 0 200px rgba(139, 0, 0, 0.8)'
+            }}
+          />
+
+          {/* Camera Glitch Effect */}
+          <motion.div
+            animate={{
+              x: [0, -10, 10, -5, 5, 0],
+              scaleX: [1, 0.98, 1.02, 1],
+              scaleY: [1, 1.02, 0.98, 1]
+            }}
+            transition={{ duration: 0.2, repeat: 8 }}
+            className="fixed inset-0 z-[9999] pointer-events-none"
+            style={{
+              border: '4px solid rgba(255, 0, 0, 0.5)',
+              boxShadow: 'inset 0 0 100px rgba(255, 0, 0, 0.3)'
+            }}
+          />
+
           {/* Full screen flash */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ 
-              opacity: [0, 1, 0, 1, 0, 0.8, 0],
-              backgroundColor: [content.color, '#000000', content.color, '#000000', content.color]
+              opacity: [0, 1, 0, 1, 0, 1, 0],
+              backgroundColor: ['#ffffff', '#000000', '#ffffff', '#000000', '#ffffff']
             }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, times: [0, 0.1, 0.2, 0.3, 0.4, 0.6, 1] }}
-            className="fixed inset-0 z-[9999] pointer-events-none"
+            transition={{ duration: 0.3, times: [0, 0.1, 0.2, 0.3, 0.4, 0.6, 1] }}
+            className="fixed inset-0 z-[10000] pointer-events-none"
           />
 
           {/* Gore/Blood splatter effect */}
@@ -207,6 +289,255 @@ export function Jumpscare({ trigger, type, onComplete }: JumpscareProps) {
               </motion.div>
             </div>
           </motion.div>
+
+          {/* REALISTIC HORROR ENTITIES - Movie-inspired CSS art (NO EMOJIS!) */}
+          {horrorEntity === 0 && ( // THE RING - Crawling girl (FULL SCREEN)
+            <motion.div
+              initial={{ y: 1000, opacity: 0, scale: 0 }}
+              animate={{ 
+                y: [1000, 0],
+                opacity: [0, 1, 1, 0],
+                scale: [0, 3, 3, 0]
+              }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="fixed inset-0 flex items-center justify-center z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 100px #000000) contrast(200%) brightness(60%)',
+                background: 'radial-gradient(circle, transparent 0%, #000000 100%)'
+              }}
+            >
+              <motion.div
+                animate={{
+                  x: [0, -20, 20, -10, 10, 0],
+                  y: [0, -10, 10, -5, 5, 0]
+                }}
+                transition={{ duration: 0.1, repeat: 15 }}
+              >
+                <RingGirl />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 1 && ( // THE GRUDGE - Twitching ghost (FULL SCREEN)
+            <motion.div
+              initial={{ opacity: 0, scale: 0 }}
+              animate={{ 
+                opacity: [0, 1, 0, 1, 0, 1, 1, 0],
+                scale: [0, 2.5, 2.5, 0]
+              }}
+              transition={{ duration: 1, times: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.9, 1] }}
+              className="fixed inset-0 flex items-center justify-center z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 80px #000000) grayscale(100%) contrast(300%)',
+                background: '#000000'
+              }}
+            >
+              <motion.div
+                animate={{ 
+                  x: [0, -30, 30, -20, 20, -10, 10, 0],
+                  y: [0, -20, 20, -15, 15, -10, 10, 0],
+                  rotate: [0, -10, 10, -5, 5, 0]
+                }}
+                transition={{ duration: 0.05, repeat: 30 }}
+              >
+                <GrudgeGhost />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 2 && ( // IT - Pennywise clown
+            <motion.div
+              initial={{ scale: 0, opacity: 0, y: -500 }}
+              animate={{ 
+                scale: [0, 2, 1.8],
+                opacity: [0, 1, 1, 0],
+                y: [-500, 100, 100, -500],
+                rotate: [0, 10, -10, 10, -10, 0]
+              }}
+              transition={{ duration: 2.2 }}
+              className="fixed top-1/4 left-1/2 transform -translate-x-1/2 z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 100px #dc2626) saturate(150%)'
+              }}
+            >
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 0.3, repeat: 6 }}
+              >
+                <Pennywise />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 3 && ( // THE EXORCIST - Possessed face
+            <motion.div
+              initial={{ scale: 0, opacity: 0, rotate: 0 }}
+              animate={{ 
+                scale: [0, 2, 1.8],
+                opacity: [0, 1, 1, 0],
+                rotate: [0, 180, 360, 540]
+              }}
+              transition={{ duration: 2 }}
+              className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 120px #10B981) contrast(200%)'
+              }}
+            >
+              <motion.div
+                animate={{ opacity: [0, 1, 0] }}
+                transition={{ duration: 0.2, repeat: 10 }}
+              >
+                <ExorcistFace />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 4 && ( // INSIDIOUS - Red demon
+            <motion.div
+              initial={{ x: 2000, opacity: 0, scale: 0 }}
+              animate={{ 
+                x: [2000, 0, 0, -2000],
+                opacity: [0, 1, 1, 0],
+                scale: [0, 1.8, 1.8, 0]
+              }}
+              transition={{ duration: 2.3 }}
+              className="fixed top-1/2 transform -translate-y-1/2 z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 120px #dc2626) drop-shadow(0 0 240px #dc2626)'
+              }}
+            >
+              <motion.div
+                animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }}
+                transition={{ duration: 0.2, repeat: 10 }}
+              >
+                <RedDemon />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 5 && ( // SINISTER - Bughuul face
+            <motion.div
+              initial={{ opacity: 0, scale: 5 }}
+              animate={{ 
+                opacity: [0, 1, 1, 1, 0],
+                scale: [5, 1.5, 1.7, 1.5, 0.5]
+              }}
+              transition={{ duration: 2 }}
+              className="fixed inset-0 flex items-center justify-center z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 140px #000000) grayscale(100%) contrast(300%)'
+              }}
+            >
+              <motion.div
+                animate={{ opacity: [0, 1, 0] }}
+                transition={{ duration: 0.15, repeat: 13 }}
+              >
+                <BughuulFace />
+              </motion.div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 6 && ( // THE CONJURING - Nun
+            <motion.div
+              initial={{ y: -1000, opacity: 0 }}
+              animate={{ 
+                y: [-1000, 0, 0, 0],
+                opacity: [0, 1, 1, 0],
+                scale: [0.5, 1.8, 1.8, 0]
+              }}
+              transition={{ duration: 2.1 }}
+              className="fixed top-0 left-1/2 transform -translate-x-1/2 z-[10003] pointer-events-none"
+              style={{
+                filter: 'drop-shadow(0 0 100px #000000) contrast(180%)'
+              }}
+            >
+              <ValakNun />
+            </motion.div>
+          )}
+
+          {horrorEntity === 7 && ( // HEREDITARY - Clicking tongue
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ 
+                scale: [0, 1, 1.5, 1, 1.5, 1, 0],
+                opacity: [0, 1, 1, 1, 1, 1, 0],
+                rotate: [0, 0, 0, 180, 180, 360, 360]
+              }}
+              transition={{ duration: 2.4 }}
+              className="fixed top-1/3 right-10 z-[10003] pointer-events-none"
+            >
+              <div className="text-[18rem]" style={{
+                filter: 'drop-shadow(0 0 60px #F97316) contrast(300%)',
+              }}>
+                😶
+                <motion.div
+                  animate={{ 
+                    y: [0, -20, 0, -20, 0],
+                    scaleY: [1, 1.3, 1, 1.3, 1]
+                  }}
+                  transition={{ duration: 0.3, repeat: 7 }}
+                  className="absolute inset-0 text-[18rem]"
+                >
+                  👄
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 8 && ( // LIGHTS OUT - Shadow figure
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ 
+                opacity: [0, 1, 0, 1, 0, 1, 0]
+              }}
+              transition={{ duration: 2, times: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 1] }}
+              className="fixed inset-0 z-[10003] pointer-events-none"
+            >
+              <div className="absolute top-1/2 left-1/4 transform -translate-y-1/2 text-[20rem]" style={{
+                filter: 'drop-shadow(0 0 40px #000000) brightness(0%)',
+              }}>
+                🧍
+              </div>
+              <div className="absolute top-1/3 right-1/4 text-[15rem]" style={{
+                filter: 'drop-shadow(0 0 40px #000000) brightness(0%)',
+              }}>
+                🧍‍♀️
+              </div>
+            </motion.div>
+          )}
+
+          {horrorEntity === 9 && ( // MAMA - Twisted creature
+            <motion.div
+              initial={{ x: -1000, y: 500, opacity: 0, rotate: 0 }}
+              animate={{ 
+                x: [-1000, 300, 300, 1000],
+                y: [500, 100, 100, -500],
+                opacity: [0, 1, 1, 0],
+                rotate: [0, -45, -45, -90],
+                scale: [0.5, 2, 2, 0.5]
+              }}
+              transition={{ duration: 2.2 }}
+              className="fixed z-[10003] pointer-events-none"
+            >
+              <div className="text-[23rem] relative" style={{
+                filter: 'drop-shadow(0 0 80px #7c3aed) contrast(200%)',
+                transform: 'scaleY(1.5)'
+              }}>
+                👹
+                <motion.div
+                  animate={{ 
+                    scaleX: [1, 1.5, 1],
+                    scaleY: [1, 0.5, 1]
+                  }}
+                  transition={{ duration: 0.2, repeat: 10 }}
+                  className="absolute inset-0 text-[23rem]"
+                  style={{ filter: 'blur(5px)', opacity: 0.7 }}
+                >
+                  🦴
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
 
           {/* Screen shake effect */}
           {content.shake && (

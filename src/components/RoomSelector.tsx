@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Network, Lock, Bug, Key, Swords, Users, Terminal, Globe, Zap } from 'lucide-react';
+import { Mail, Network, Lock, Bug, Key, Swords, Users, Terminal, Globe, Zap, Wifi } from 'lucide-react';
 
 interface Room {
   id: string;
@@ -77,6 +77,15 @@ const roomsByDifficulty = {
       description: 'Detect manipulation',
       color: 'haunted-orange',
       path: '/room/socialeng',
+      difficulty: 'intermediate' as const,
+    },
+    {
+      id: 'wireless',
+      name: 'Wireless Security Hunt',
+      icon: <Wifi className="w-6 h-6" />,
+      description: 'Hunt rogue networks',
+      color: 'haunted-orange',
+      path: '/room/wireless',
       difficulty: 'intermediate' as const,
     },
   ],

@@ -6,6 +6,7 @@ import { passwordAPI } from '../services/api';
 import type { PasswordAnalysis, PasswordChallenge } from '../types';
 import HorrorEffects from '../components/HorrorEffects';
 import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 export default function PasswordRoom() {
   const navigate = useNavigate();
@@ -20,6 +21,7 @@ export default function PasswordRoom() {
   const [generatedPassword, setGeneratedPassword] = useState('');
   const [copied, setCopied] = useState(false);
   const { trigger, message, triggerHorror, clearHorror } = useHorrorTrigger();
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     if (mode === 'challenge') {
@@ -86,11 +88,13 @@ export default function PasswordRoom() {
       if (response.correct) {
         setScore(score + 12);
       } else {
-        // Trigger horror on wrong answer
+        // Trigger GHOST JUMPSCARE on wrong answer
+        triggerJumpscare('breach');
         triggerHorror('breach', '🔓 WRONG! The password vault has been breached!');
       }
     } catch (error) {
       console.error('Failed to submit:', error);
+      triggerJumpscare('critical');
     }
   };
 
@@ -124,6 +128,9 @@ export default function PasswordRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8">
+      {/* GHOST JUMPSCARE System */}
+      <Jumpscare {...jumpscareState} />
+      
       {/* Horror Effects - Only shows on errors/weak passwords */}
       <HorrorEffects trigger={trigger} message={message} onComplete={clearHorror} />
       

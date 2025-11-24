@@ -17,6 +17,8 @@ import SocialEngRoom from './pages/SocialEngRoom';
 import TerminalRoom from './pages/TerminalRoom';
 import WebSecRoom from './pages/WebSecRoom';
 import APISecRoom from './pages/APISecRoom';
+import WirelessSecRoom from './pages/WirelessSecRoom';
+import { HorrorTestPage } from './pages/HorrorTestPage';
 
 function App() {
   return (
@@ -127,6 +129,18 @@ function App() {
                   <APISecRoom />
                 </ProtectedRoute>
               } 
+            />
+            <Route 
+              path="/room/wireless" 
+              element={
+                <ProtectedRoute>
+                  <WirelessSecRoom />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/horror-test" 
+              element={<HorrorTestPage />} 
             />
           </Routes>
         </motion.div>

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Shield, ArrowLeft, Lock, Star, Trophy, Target, CheckCircle, XCircle, Flame, Code } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { apiSecAPI } from '../services/api';
+import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 
 interface Level {
   id: string;
@@ -45,6 +46,7 @@ export default function APISecRoom() {
   const [showHint, setShowHint] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [particles, setParticles] = useState<Array<{id: number, x: number, y: number}>>([]);
+  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
     loadLevels();
@@ -102,6 +104,9 @@ export default function APISecRoom() {
 
     if (correct) {
       createParticles();
+    } else {
+      // ZOMBIE JUMPSCARE on wrong API security answer!
+      triggerJumpscare('breach');
     }
 
     try {
@@ -120,9 +125,11 @@ export default function APISecRoom() {
         ));
       } else {
         setCombo(0);
+        triggerJumpscare('breach');
       }
     } catch (error) {
       console.error('Failed to submit answer:', error);
+      triggerJumpscare('critical');
     }
   };
 
@@ -165,6 +172,9 @@ export default function APISecRoom() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-haunted-dark to-black p-8 relative overflow-hidden">
+      {/* ZOMBIE JUMPSCARE System */}
+      <Jumpscare {...jumpscareState} />
+      
       {/* Floating particles */}
       {particles.map(particle => (
         <motion.div
