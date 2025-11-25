@@ -7,6 +7,7 @@ import type { PasswordAnalysis, PasswordChallenge } from '../types';
 import HorrorEffects from '../components/HorrorEffects';
 import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 export default function PasswordRoom() {
   const navigate = useNavigate();
@@ -386,6 +387,8 @@ export default function PasswordRoom() {
           )}
         </motion.div>
       </div>
+
+      <HelpChatbot currentRoom="password" currentLevel={score} />
     </div>
   );
 }

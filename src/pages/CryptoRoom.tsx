@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { cryptoAPI } from '../services/api';
 import type { CryptoChallenge, ConceptQuestion } from '../types';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 export default function CryptoRoom() {
   const navigate = useNavigate();
@@ -356,6 +357,8 @@ export default function CryptoRoom() {
           )}
         </motion.div>
       </div>
+
+      <HelpChatbot currentRoom="crypto" currentLevel={score} />
     </div>
   );
 }

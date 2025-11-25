@@ -4,6 +4,7 @@ import { Terminal as TerminalIcon, ArrowLeft, Zap, Award } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { terminalAPI } from '../services/api';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 interface CommandHistory {
   command: string;
@@ -245,6 +246,8 @@ Ready to haunt some commands! 👻
           ))}
         </div>
       </motion.div>
+
+      <HelpChatbot currentRoom="terminal" currentLevel={score} />
     </div>
   );
 }

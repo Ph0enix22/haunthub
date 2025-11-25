@@ -8,6 +8,7 @@ import HorrorEffects from '../components/HorrorEffects';
 import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 import { DimensionalTear, useDimensionalTear } from '../components/DimensionalTear';
+import HelpChatbot from '../components/HelpChatbot';
 
 export default function PhishingRoom() {
   const navigate = useNavigate();
@@ -223,6 +224,8 @@ export default function PhishingRoom() {
           )}
         </motion.div>
       </div>
+
+      <HelpChatbot currentRoom="phishing" currentLevel={score} />
     </div>
   );
 }

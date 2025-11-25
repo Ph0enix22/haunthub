@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { networkAPI } from '../services/api';
 import type { NetworkAnomaly } from '../types';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 export default function NetworkRoom() {
   const navigate = useNavigate();
@@ -211,6 +212,8 @@ export default function NetworkRoom() {
           )}
         </motion.div>
       </div>
+
+      <HelpChatbot currentRoom="network" currentLevel={score} />
     </div>
   );
 }

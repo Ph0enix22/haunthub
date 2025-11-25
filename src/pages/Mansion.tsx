@@ -7,6 +7,7 @@ import HauntedMansion from '../components/HauntedMansion';
 import SecurityOverlay from '../components/SecurityOverlay';
 import { useAuth } from '../contexts/AuthContext';
 import { useRef } from 'react';
+import HelpChatbot from '../components/HelpChatbot';
 
 export default function Mansion() {
   const { user, logout } = useAuth();
@@ -228,6 +229,8 @@ export default function Mansion() {
           </motion.div>
         </div>
       </motion.div>
+
+      <HelpChatbot currentRoom="mansion" />
     </div>
   );
 }

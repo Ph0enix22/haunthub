@@ -886,7 +886,7 @@ export function getLevels() {
     description: l.description,
     difficulty: l.difficulty,
     points: l.points,
-    unlocked: l.number === 1 || l.number <= 10, // First 10 unlocked for now
+    unlocked: true, // All levels unlocked
     completed: false,
     stars: 0
   }));

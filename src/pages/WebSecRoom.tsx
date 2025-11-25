@@ -4,6 +4,7 @@ import { Globe, Shield, Zap, ArrowLeft, Lock, Unlock, Star, Trophy, Target, Chec
 import { useNavigate } from 'react-router-dom';
 import { webSecAPI } from '../services/api';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 interface Quest {
   id: string;
@@ -429,6 +430,8 @@ export default function WebSecRoom() {
           )}
         </AnimatePresence>
       </div>
+
+      <HelpChatbot currentRoom="websec" currentLevel={totalCompleted} />
     </div>
   );
 }

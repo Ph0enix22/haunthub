@@ -9,6 +9,7 @@ import SocialEngStats from '../components/SocialEngStats';
 import { useNavigate } from 'react-router-dom';
 import { socialEngAPI } from '../services/api';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 interface Scenario {
   id: string;
@@ -514,6 +515,8 @@ export default function SocialEngRoom() {
           </div>
         </div>
       </div>
+
+      <HelpChatbot currentRoom="socialeng" currentLevel={score} />
     </div>
   );
 }

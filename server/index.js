@@ -16,7 +16,7 @@ import terminalRoutes from './routes/terminal.js';
 import websecRoutes from './routes/websec.js';
 import apisecRoutes from './routes/apisec.js';
 import wirelessRoutes from './routes/wireless.js';
-
+import chatbotRoutes from './routes/chatbot.js';
 dotenv.config();
 
 const app = express();
@@ -29,16 +29,16 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
+// Body parsing
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Basic rate limiting
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  windowMs: 15 * 60 * 1000,
+  max: 1000
 });
 app.use('/api/', limiter);
-
-// Body parsing
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -54,6 +54,7 @@ app.use('/api/terminal', terminalRoutes);
 app.use('/api/websec', websecRoutes);
 app.use('/api/apisec', apisecRoutes);
 app.use('/api/wireless', wirelessRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

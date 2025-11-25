@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Wifi, WifiOff, Shield, AlertTriangle, Radio, Unlock, Zap, Ghost, Activity, Users, Clock, Target } from 'lucide-react';
 import { ProfessionalJumpscare, useProfessionalJumpscare } from '../components/ProfessionalJumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 interface AccessPoint {
   id: number;
@@ -1691,6 +1692,15 @@ export default function WirelessSecRoom() {
           </div>
         </div>
       )}
+
+      {/* Help Chatbot */}
+      <HelpChatbot 
+        currentRoom="wireless" 
+        currentLevel={level}
+        lastAction={lives < 3 ? 'wrong' : undefined}
+        wrongAttempts={3 - lives}
+        timeStuck={60 - timeLeft}
+      />
     </div>
   );
 }

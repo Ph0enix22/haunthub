@@ -4,6 +4,7 @@ import { Zap, Shield, ArrowLeft, Lock, Star, Trophy, Target, CheckCircle, XCircl
 import { useNavigate } from 'react-router-dom';
 import { apiSecAPI } from '../services/api';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import HelpChatbot from '../components/HelpChatbot';
 
 interface Level {
   id: string;
@@ -52,15 +53,29 @@ export default function APISecRoom() {
     loadLevels();
   }, []);
 
+  useEffect(() => {
+    loadLevels();
+    
+    // Fallback: force loading to false after 5 seconds
+    const timeout = setTimeout(() => {
+      setLoading(false);
+    }, 5000);
+    
+    return () => clearTimeout(timeout);
+  }, []);
+
   const loadLevels = async () => {
     setLoading(true);
     try {
       const data = await apiSecAPI.getLevels();
-      setLevels(data.levels);
+      console.log('API Security levels loaded:', data);
+      setLevels(data.levels || []);
       setScore(data.score || 0);
       setTotalStars(data.stars || 0);
     } catch (error) {
       console.error('Failed to load levels:', error);
+      // Set empty array so page doesn't stay blank
+      setLevels([]);
     } finally {
       setLoading(false);
     }
@@ -506,6 +521,8 @@ export default function APISecRoom() {
           )}
         </AnimatePresence>
       </div>
+
+      <HelpChatbot currentRoom="apisec" currentLevel={score} />
     </div>
   );
 }
