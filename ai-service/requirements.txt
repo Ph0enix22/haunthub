@@ -1,0 +1,21 @@
+# HauntHub AI Service Dependencies
+# Python 3.10+
+
+# FastAPI Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+
+# HTTP Client
+httpx==0.26.0
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Logging
+python-json-logger==2.0.7
+
+# Optional: Local AI/ML (if not using OpenAI/Anthropic)
+# tensorflow==2.15.0
+# scikit-learn==1.4.0
+# numpy==1.26.3

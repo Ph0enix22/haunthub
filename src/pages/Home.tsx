@@ -1,140 +1,223 @@
-import { motion } from 'framer-motion';
+import { motion, useAnimation } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Skull, Ghost, Eye, Flame } from 'lucide-react';
+import { Skull, Eye, Flame } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
   const navigate = useNavigate();
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isShaking, setIsShaking] = useState(false);
+  const controls = useAnimation();
+
+  // Mouse tracking for flashlight effect
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  // Screen shake effect
+  const triggerShake = () => {
+    setIsShaking(true);
+    setTimeout(() => setIsShaking(false), 500);
+  };
+
+  const handleEnterMansion = () => {
+    triggerShake();
+    setTimeout(() => navigate('/mansion'), 300);
+  };
+
+  const handleSignIn = () => {
+    triggerShake();
+    setTimeout(() => navigate('/login'), 300);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-gray-900 to-black relative overflow-hidden flex items-center justify-center">
-      {/* Animated parallax background pattern */}
-      <motion.div 
-        className="fixed inset-0 opacity-10" 
-        style={{ zIndex: 0 }}
-        animate={{
-          backgroundPosition: ['0% 0%', '100% 100%'],
+    <div className={`min-h-screen bg-[#0a0a0a] relative overflow-hidden crt-scanlines digital-noise ${isShaking ? 'animate-[screen-shake_0.5s_ease-in-out]' : ''}`}>
+      {/* Interactive Flashlight Effect */}
+      <div
+        className="fixed pointer-events-none z-30 mix-blend-screen"
+        style={{
+          left: mousePosition.x - 200,
+          top: mousePosition.y - 200,
+          width: '400px',
+          height: '400px',
+          background: 'radial-gradient(circle, rgba(220, 38, 38, 0.15) 0%, transparent 70%)',
+          filter: 'blur(40px)',
         }}
-        transition={{
-          duration: 20,
-          repeat: Infinity,
-          repeatType: 'reverse',
-          ease: 'linear'
-        }}
-      >
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'radial-gradient(circle, #dc2626 1px, transparent 1px)',
-          backgroundSize: '50px 50px'
-        }} />
-      </motion.div>
+      />
 
-      {/* Main Content */}
-      <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-        {/* Floating Skull */}
-        <motion.div
-          animate={{
-            y: [0, -20, 0],
-            rotate: [0, 5, -5, 0],
-          }}
-          transition={{ duration: 4, repeat: Infinity }}
-          className="mb-8 inline-block"
-        >
-          <Skull className="w-32 h-32 text-red-600" style={{
-            filter: 'drop-shadow(0 0 30px rgba(220, 38, 38, 1))'
-          }} />
-        </motion.div>
-
-        {/* Title */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-8xl font-black mb-6 text-red-600"
-          style={{
-            textShadow: '0 0 20px #dc2626, 0 0 40px #dc2626, 5px 5px 0 #000'
-          }}
-        >
-          HAUNTHUB
-        </motion.h1>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="text-3xl font-black text-red-500 mb-4"
-        >
-          ⚡ WHERE HACKERS FACE THEIR DOOM ⚡
-        </motion.p>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-xl text-gray-400 mb-12 max-w-2xl mx-auto"
-        >
-          Enter the realm of blood and thunder. Face cybersecurity nightmares in a haunted digital wasteland.
-          Only the brave survive. Only the skilled escape.
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="flex flex-col sm:flex-row gap-6 justify-center"
-        >
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/mansion')}
-            className="px-12 py-6 bg-gradient-to-r from-red-900 to-red-700 rounded-xl font-black text-2xl text-white border-4 border-red-600 flex items-center justify-center gap-3"
-          >
-            <Flame className="w-8 h-8" />
-            ENTER THE MANSION
-            <Flame className="w-8 h-8" />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => navigate('/login')}
-            className="px-12 py-6 bg-gradient-to-r from-purple-900 to-purple-700 rounded-xl font-black text-2xl text-white border-4 border-purple-600 flex items-center justify-center gap-3"
-          >
-            <Eye className="w-8 h-8" />
-            SIGN IN
-          </motion.button>
-        </motion.div>
+      {/* Hidden Binary/Ghost Text Background */}
+      <div className="fixed inset-0 opacity-5 text-[10px] font-mono text-red-600 overflow-hidden select-none pointer-events-none">
+        <div className="whitespace-pre-wrap leading-3">
+          {Array.from({ length: 100 }).map((_, i) => (
+            <div key={i}>
+              {Array.from({ length: 200 }).map(() => Math.random() > 0.5 ? '1' : '0').join('')}
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Floating Horror Elements */}
-      <motion.div
-        className="fixed top-20 left-10"
-        style={{ zIndex: 5 }}
-        animate={{
-          y: [0, -30, 0],
-          x: [0, 15, 0],
-          rotate: [0, 10, -10, 0],
-        }}
-        transition={{ duration: 5, repeat: Infinity }}
-      >
-        <Ghost className="w-20 h-20 text-red-600 opacity-30" style={{
-          filter: 'drop-shadow(0 0 20px rgba(220, 38, 38, 0.8))'
-        }} />
-      </motion.div>
+      {/* Floating Wireframe Shapes */}
+      {[...Array(5)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="fixed pointer-events-none"
+          style={{
+            left: `${20 + i * 15}%`,
+            top: `${10 + i * 20}%`,
+          }}
+          animate={{
+            y: [0, -50, 0],
+            x: [0, 30, 0],
+            rotateX: [0, 360],
+            rotateY: [0, 360],
+            opacity: [0.1, 0.3, 0.1],
+          }}
+          transition={{
+            duration: 10 + i * 2,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: i * 0.5,
+          }}
+        >
+          <div className="w-16 h-16 border border-red-600/20" style={{ transform: 'rotateX(45deg) rotateZ(45deg)' }} />
+        </motion.div>
+      ))}
 
-      <motion.div
-        className="fixed bottom-20 right-10"
-        style={{ zIndex: 5 }}
-        animate={{
-          y: [0, -25, 0],
-          x: [0, -15, 0],
-          rotate: [0, -10, 10, 0],
-        }}
-        transition={{ duration: 6, repeat: Infinity, delay: 1 }}
-      >
-        <Skull className="w-16 h-16 text-purple-600 opacity-30" style={{
-          filter: 'drop-shadow(0 0 20px rgba(139, 92, 246, 0.8))'
-        }} />
-      </motion.div>
+      {/* Main Content */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4">
+        <div className="text-center max-w-5xl mx-auto">
+          {/* Glitch Wireframe Skull Logo */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1, ease: [0.19, 1, 0.22, 1] }}
+            className="mb-8 inline-block"
+          >
+            <motion.div
+              animate={{
+                rotate: [0, 2, -2, 0],
+              }}
+              transition={{ duration: 0.3, repeat: Infinity, repeatDelay: 3 }}
+            >
+              <Skull 
+                className="w-40 h-40 text-red-600 drop-shadow-[0_0_30px_rgba(220,38,38,0.8)]" 
+                strokeWidth={1}
+                style={{
+                  filter: 'drop-shadow(0 0 40px rgba(220, 38, 38, 0.6))',
+                }}
+              />
+            </motion.div>
+          </motion.div>
+
+          {/* Main Title with Breathing Glow */}
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, delay: 0.3, ease: [0.19, 1, 0.22, 1] }}
+            className="text-8xl md:text-9xl font-black mb-8 text-red-600 chromatic-aberration tracking-tighter"
+            style={{
+              animation: 'breathe-glow 3s ease-in-out infinite',
+              fontWeight: 900,
+              letterSpacing: '-0.05em',
+            }}
+          >
+            HAUNTHUB
+          </motion.h1>
+
+          {/* Typewriter Terminal Tagline */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.8 }}
+            className="mb-4 font-mono text-xl md:text-2xl text-green-500"
+          >
+            <div className="inline-block overflow-hidden whitespace-nowrap border-r-2 border-red-600 pr-1" style={{
+              animation: 'typewriter 2s steps(40) 1s forwards, blink-caret 0.75s step-end infinite',
+              maxWidth: '100%',
+            }}>
+              &gt; INITIALIZING_DOOM_SEQUENCE...
+            </div>
+          </motion.div>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 3, duration: 0.8 }}
+            className="text-lg md:text-xl text-gray-500 mb-12 max-w-3xl mx-auto font-mono uppercase tracking-wider"
+          >
+            Where hackers face their doom. Enter the haunted digital wasteland.
+          </motion.p>
+
+          {/* Portal CTA Buttons */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 3.5, duration: 0.8, ease: [0.19, 1, 0.22, 1] }}
+            className="flex flex-col sm:flex-row gap-6 justify-center"
+          >
+            {/* Enter Mansion Button */}
+            <motion.button
+              onClick={handleEnterMansion}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="group relative px-12 py-6 bg-transparent border-4 border-red-600 rounded-lg font-black text-2xl text-red-600 overflow-hidden transition-all duration-300"
+            >
+              {/* Glitch Liquid Fill Effect */}
+              <motion.div
+                className="absolute inset-0 bg-red-600 origin-left"
+                initial={{ scaleX: 0 }}
+                whileHover={{ scaleX: 1 }}
+                transition={{ duration: 0.4, ease: 'easeInOut' }}
+              />
+              
+              {/* Static Noise Overlay on Hover */}
+              <motion.div
+                className="absolute inset-0 opacity-0 group-hover:opacity-20"
+                style={{
+                  backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")',
+                }}
+              />
+              
+              <span className="relative z-10 flex items-center justify-center gap-3 group-hover:text-white transition-colors duration-300">
+                <Flame className="w-6 h-6" />
+                ENTER THE MANSION
+                <Flame className="w-6 h-6" />
+              </span>
+            </motion.button>
+
+            {/* Sign In Button */}
+            <motion.button
+              onClick={handleSignIn}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className="group relative px-12 py-6 bg-transparent border-4 border-purple-600 rounded-lg font-black text-2xl text-purple-600 overflow-hidden transition-all duration-300"
+            >
+              <motion.div
+                className="absolute inset-0 bg-purple-600 origin-left"
+                initial={{ scaleX: 0 }}
+                whileHover={{ scaleX: 1 }}
+                transition={{ duration: 0.4, ease: 'easeInOut' }}
+              />
+              
+              <motion.div
+                className="absolute inset-0 opacity-0 group-hover:opacity-20"
+                style={{
+                  backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' /%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E")',
+                }}
+              />
+              
+              <span className="relative z-10 flex items-center justify-center gap-3 group-hover:text-white transition-colors duration-300">
+                <Eye className="w-6 h-6" />
+                SIGN IN
+              </span>
+            </motion.button>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 }

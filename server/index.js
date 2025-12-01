@@ -17,6 +17,8 @@ import websecRoutes from './routes/websec.js';
 import apisecRoutes from './routes/apisec.js';
 import wirelessRoutes from './routes/wireless.js';
 import chatbotRoutes from './routes/chatbot.js';
+import challengesRoutes from './routes/challenges.js';
+import progressRoutes from './routes/progress.js';
 dotenv.config();
 
 const app = express();
@@ -55,6 +57,8 @@ app.use('/api/websec', websecRoutes);
 app.use('/api/apisec', apisecRoutes);
 app.use('/api/wireless', wirelessRoutes);
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/challenges', challengesRoutes);
+app.use('/api/progress', progressRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
