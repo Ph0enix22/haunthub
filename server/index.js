@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
+import { initializeDatabase } from './db/postgres.js';
 import authRoutes from './routes/auth.js';
 import phishingRoutes from './routes/phishing.js';
 import networkRoutes from './routes/network.js';
@@ -73,6 +74,23 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`🎃 HauntHub server running on port ${PORT}`);
-});
+// Initialize database and start server
+async function startServer() {
+  try {
+    // Initialize database schema
+    if (process.env.DATABASE_URL) {
+      await initializeDatabase();
+    } else {
+      console.log('⚠️  No DATABASE_URL found, using file storage');
+    }
+
+    app.listen(PORT, () => {
+      console.log(`🎃 HauntHub server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server:', error);
+    process.exit(1);
+  }
+}
+
+startServer();
