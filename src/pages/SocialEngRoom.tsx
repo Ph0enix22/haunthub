@@ -26,15 +26,6 @@ interface SocialEngScenario {
   points: number;
 }
 
-interface Scenario {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  situation: string;
-  points: number;
-}
-
 export default function SocialEngRoom() {
   const navigate = useNavigate();
   const [scenario, setScenario] = useState<SocialEngScenario | null>(null);
@@ -81,7 +72,7 @@ export default function SocialEngRoom() {
 
     try {
       const data = await socialEngAPI.getScenario();
-      setScenario(data as SocialEngScenario);
+      setScenario(data as any);
     } catch (error) {
       console.error('Failed to load scenario:', error);
     } finally {

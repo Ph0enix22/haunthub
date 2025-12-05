@@ -110,7 +110,6 @@ export const useRoomChallenges = (roomId: string) => {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const roomState = null;
 
   useEffect(() => {
     const loadChallenges = async () => {
@@ -127,12 +126,10 @@ export const useRoomChallenges = (roomId: string) => {
       }
     };
 
-    if (roomState?.unlocked) {
-      loadChallenges();
-    }
-  }, [roomId, roomState?.unlocked]);
+    loadChallenges();
+  }, [roomId]);
 
-  const completedChallenges = roomState?.challenges.filter(c => c.completed) || [];
+  const completedChallenges: any[] = [];
   const completionRate = challenges.length > 0 
     ? (completedChallenges.length / challenges.length) * 100 
     : 0;

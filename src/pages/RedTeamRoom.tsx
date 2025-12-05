@@ -20,7 +20,6 @@ export default function RedTeamRoom() {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [particles, setParticles] = useState<any[]>([]);
   const [blueActions, setBlueActions] = useState<string[]>(['', '', '']);
-  const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   // Timer effect
   useEffect(() => {

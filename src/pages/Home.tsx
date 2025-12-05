@@ -1,4 +1,4 @@
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Skull, Eye, Flame } from 'lucide-react';
 import { useState, useEffect } from 'react';
