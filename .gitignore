@@ -41,4 +41,7 @@ data/
 *.db
 *.sqlite
 
+# Internal documentation (not for public)
+internal-notes
+
 
