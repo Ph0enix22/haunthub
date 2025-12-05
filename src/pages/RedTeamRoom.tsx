@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Swords, Shield, Skull, Target, Zap, Clock, Award, ArrowLeft, AlertTriangle, CheckCircle, XCircle, Flame } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { redTeamAPI } from '../services/api';
-import { useJumpscare } from '../components/JumpscareSystem';
 import HelpChatbot from '../components/HelpChatbot';
 
 export default function RedTeamRoom() {
