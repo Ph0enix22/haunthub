@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, Shield, Zap, ArrowLeft, Lock, Unlock, Star, Trophy, Target, CheckCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { webSecAPI } from '../services/api';
-import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
+import { useJumpscare } from '../components/JumpscareSystem';
 import HelpChatbot from '../components/HelpChatbot';
 
 interface Quest {
@@ -30,7 +30,6 @@ interface Challenge {
 }
 
 export default function WebSecRoom() {
-  const { jumpscareState, triggerJumpscare } = useJumpscare();
   const navigate = useNavigate();
   const [quests, setQuests] = useState<Quest[]>([]);
   const [currentQuest, setCurrentQuest] = useState<Quest | null>(null);

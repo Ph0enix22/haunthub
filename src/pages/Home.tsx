@@ -7,7 +7,6 @@ export default function Home() {
   const navigate = useNavigate();
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isShaking, setIsShaking] = useState(false);
-  const controls = useAnimation();
 
   // Mouse tracking for flashlight effect
   useEffect(() => {

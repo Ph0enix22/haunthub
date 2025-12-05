@@ -11,7 +11,7 @@ import { socialEngAPI } from '../services/api';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 import HelpChatbot from '../components/HelpChatbot';
 
-interface Scenario {
+interface SocialEngScenario {
   id: string;
   type: 'pretexting' | 'baiting' | 'tailgating' | 'vishing' | 'impersonation';
   title: string;
@@ -26,9 +26,18 @@ interface Scenario {
   points: number;
 }
 
+interface Scenario {
+  id: string;
+  type: string;
+  title: string;
+  description: string;
+  situation: string;
+  points: number;
+}
+
 export default function SocialEngRoom() {
   const navigate = useNavigate();
-  const [scenario, setScenario] = useState<Scenario | null>(null);
+  const [scenario, setScenario] = useState<SocialEngScenario | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -72,7 +81,7 @@ export default function SocialEngRoom() {
 
     try {
       const data = await socialEngAPI.getScenario();
-      setScenario(data);
+      setScenario(data as SocialEngScenario);
     } catch (error) {
       console.error('Failed to load scenario:', error);
     } finally {

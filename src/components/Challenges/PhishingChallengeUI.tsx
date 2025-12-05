@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
+import { Mail, AlertTriangle, CheckCircle } from 'lucide-react';
 import { PhishingChallenge } from '../../types/challenges';
 
 // ============================================================================

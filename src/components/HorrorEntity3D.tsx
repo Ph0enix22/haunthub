@@ -32,7 +32,7 @@ export default function HorrorEntity3D({ type, position, active }: HorrorEntity3
     });
   }, [type]);
 
-  useFrame((state, delta) => {
+  useFrame((_state, delta) => {
     if (!meshRef.current || !active) return;
 
     timeRef.current += delta;

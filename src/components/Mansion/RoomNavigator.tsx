@@ -13,7 +13,9 @@ interface RoomNavigatorProps {
 }
 
 export const RoomNavigator = ({ onRoomSelect }: RoomNavigatorProps) => {
-  const { rooms, stats } = useGameStore();
+  const player = useGameStore((state) => state.player);
+  const rooms: Record<string, any> = {};
+  const stats = { level: player.level, soulPoints: player.soulPoints };
 
   const roomOrder: RoomId[] = [
     'entrance',
@@ -32,16 +34,13 @@ export const RoomNavigator = ({ onRoomSelect }: RoomNavigatorProps) => {
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
       {roomOrder.map((roomId) => {
         const config = ROOM_CONFIGS[roomId];
-        const roomState = rooms[roomId];
-        const completedRooms = Object.entries(rooms)
-          .filter(([_, state]) => state.completionPercentage === 100)
-          .map(([id]) => id as RoomId);
+        const roomState = rooms[roomId] || { unlocked: false, visited: false, completionPercentage: 0 };
         
         const unlockStatus = canUnlockRoom(
           roomId,
           stats.level,
           stats.soulPoints,
-          completedRooms
+          player.completedRooms
         );
 
         return (

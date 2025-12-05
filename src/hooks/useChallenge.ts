@@ -17,13 +17,7 @@ export const useChallenge = (challengeId: string) => {
   const [hintsUsed, setHintsUsed] = useState(0);
   const [revealedHints, setRevealedHints] = useState<string[]>([]);
 
-  const { 
-    completeChallenge, 
-    addSoulPoints, 
-    incrementStreak, 
-    resetStreak,
-    currentRoom 
-  } = useGameStore();
+  const currentRoom = useGameStore((state) => state.player.currentRoom);
 
   // Load challenge
   useEffect(() => {
@@ -61,15 +55,6 @@ export const useChallenge = (challengeId: string) => {
       const challengeResult = await submitChallenge(submission);
       setResult(challengeResult);
 
-      if (challengeResult.correct) {
-        // Update game state
-        completeChallenge(currentRoom, challenge.id, challengeResult.score, timeSpent);
-        addSoulPoints(challengeResult.soulPointsEarned);
-        incrementStreak();
-      } else {
-        resetStreak();
-      }
-
       return challengeResult;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Submission failed');
@@ -77,7 +62,7 @@ export const useChallenge = (challengeId: string) => {
     } finally {
       setSubmitting(false);
     }
-  }, [challenge, startTime, hintsUsed, completeChallenge, addSoulPoints, incrementStreak, resetStreak, currentRoom]);
+  }, [challenge, startTime, hintsUsed, currentRoom]);
 
   // Request hint
   const getHint = useCallback(async () => {
@@ -125,9 +110,7 @@ export const useRoomChallenges = (roomId: string) => {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const { rooms } = useGameStore();
-  const roomState = rooms[roomId as keyof typeof rooms];
+  const roomState = null;
 
   useEffect(() => {
     const loadChallenges = async () => {

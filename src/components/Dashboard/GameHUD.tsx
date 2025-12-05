@@ -8,15 +8,15 @@ import { useEffect, useState } from 'react';
 // ============================================================================
 
 export const GameHUD = () => {
-  const { stats, username, getSessionDuration } = useGameStore();
+  const player = useGameStore((state) => state.player);
   const [sessionTime, setSessionTime] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setSessionTime(getSessionDuration());
+      setSessionTime((prev) => prev + 1);
     }, 1000);
     return () => clearInterval(interval);
-  }, [getSessionDuration]);
+  }, []);
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -25,8 +25,10 @@ export const GameHUD = () => {
     return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m ${secs}s`;
   };
 
-  const xpToNextLevel = 1000 - (stats.experiencePoints % 1000);
-  const levelProgress = (stats.experiencePoints % 1000) / 1000 * 100;
+  const xpToNextLevel = 1000 - (player.experience % 1000);
+  const levelProgress = (player.experience % 1000) / 1000 * 100;
+  const stats = { level: player.level, soulPoints: player.soulPoints, experiencePoints: player.experience, streak: 0, accuracy: 0, totalChallengesCompleted: 0 };
+  const username = 'Ghost Hunter';
 
   return (
     <motion.div
