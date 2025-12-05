@@ -268,7 +268,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📞 Contact
 
-**Project Link:** [https://github.com/yourusername/haunthub](https://github.com/yourusername/haunthub)
+**Project Link:** [https://github.com/Ph0enix22/haunthub](https://github.com/Ph0enix22/haunthub)
 
 **Live Demo:** [https://haunthub-production.up.railway.app](https://haunthub-production.up.railway.app)
 
