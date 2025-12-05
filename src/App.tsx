@@ -1,7 +1,10 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { AuthProvider } from './contexts/AuthContext';
+import { SoundProvider } from './contexts/SoundContext';
+import { UserProfileProvider } from './contexts/UserProfileContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import SoundToggle from './components/SoundToggle';
 import Home from './pages/Home';
 import Mansion from './pages/Mansion';
 import Rooms from './pages/Rooms';
@@ -18,18 +21,30 @@ import TerminalRoom from './pages/TerminalRoom';
 import WebSecRoom from './pages/WebSecRoom';
 import APISecRoom from './pages/APISecRoom';
 import WirelessSecRoom from './pages/WirelessSecRoom';
+import ForensicsRoom from './pages/ForensicsRoom';
 import { HorrorTestPage } from './pages/HorrorTestPage';
+import EnhancedFeaturesDemo from './pages/EnhancedFeaturesDemo';
+import GamesArcade from './pages/GamesArcade';
+import MiniGamesWidget from './components/MiniGamesWidget';
 
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5 }}
-          className="min-h-screen"
-        >
+      <UserProfileProvider>
+        <SoundProvider>
+          <Router>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+            className="min-h-screen"
+          >
+            {/* Sound Toggle - Available everywhere */}
+            <SoundToggle />
+            
+            {/* Mini Games Widget - Available everywhere */}
+            <MiniGamesWidget />
+          
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
@@ -139,12 +154,38 @@ function App() {
               } 
             />
             <Route 
+              path="/room/forensics" 
+              element={
+                <ProtectedRoute>
+                  <ForensicsRoom />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
               path="/horror-test" 
               element={<HorrorTestPage />} 
+            />
+            <Route 
+              path="/enhanced-features" 
+              element={
+                <ProtectedRoute>
+                  <EnhancedFeaturesDemo />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/games" 
+              element={
+                <ProtectedRoute>
+                  <GamesArcade />
+                </ProtectedRoute>
+              } 
             />
           </Routes>
         </motion.div>
       </Router>
+        </SoundProvider>
+      </UserProfileProvider>
     </AuthProvider>
   );
 }

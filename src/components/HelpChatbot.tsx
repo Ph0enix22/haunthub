@@ -1,12 +1,21 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Ghost, Lightbulb, Target, Shield } from 'lucide-react';
+import { X, Send, Ghost, Lightbulb, Target, Shield, Sparkles, Zap, Star } from 'lucide-react';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'bot';
   timestamp: Date;
+  reactions?: string[];
+  quickActions?: QuickAction[];
+  mood?: 'helpful' | 'excited' | 'encouraging' | 'celebrating';
+}
+
+interface QuickAction {
+  label: string;
+  action: string;
+  icon?: any;
 }
 
 interface HelpChatbotProps {
@@ -24,6 +33,9 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
   const [isTyping, setIsTyping] = useState(false);
   const [hasOfferedHelp, setHasOfferedHelp] = useState(false);
   const [pulseHelp, setPulseHelp] = useState(false);
+  const [ghostMood, setGhostMood] = useState<'happy' | 'excited' | 'thinking' | 'celebrating'>('happy');
+  const [showSuggestions, setShowSuggestions] = useState(true);
+  const [userProgress, setUserProgress] = useState({ helpful: 0, total: 0 });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom
@@ -69,36 +81,176 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
     setPulseHelp(false);
   }, [currentLevel]);
 
-  const addBotMessage = (text: string) => {
+  const addBotMessage = (text: string, mood: 'helpful' | 'excited' | 'encouraging' | 'celebrating' = 'helpful', quickActions?: QuickAction[]) => {
     setIsTyping(true);
+    
+    // Set ghost mood based on message type
+    if (mood === 'celebrating') setGhostMood('celebrating');
+    else if (mood === 'excited') setGhostMood('excited');
+    else if (text.includes('?')) setGhostMood('thinking');
+    else setGhostMood('happy');
+    
     setTimeout(() => {
       setMessages(prev => [...prev, {
         id: Date.now().toString(),
         text,
         sender: 'bot',
-        timestamp: new Date()
+        timestamp: new Date(),
+        mood,
+        quickActions,
+        reactions: []
       }]);
       setIsTyping(false);
+      
+      // Reset mood after a bit
+      setTimeout(() => setGhostMood('happy'), 3000);
     }, 500);
   };
 
+  const addReaction = (messageId: string, reaction: string) => {
+    setMessages(prev => prev.map(msg => {
+      if (msg.id === messageId) {
+        const reactions = msg.reactions || [];
+        return { ...msg, reactions: [...reactions, reaction] };
+      }
+      return msg;
+    }));
+    
+    // Track helpful responses
+    if (reaction === '👍') {
+      setUserProgress(prev => ({ helpful: prev.helpful + 1, total: prev.total + 1 }));
+      setGhostMood('celebrating');
+      setTimeout(() => setGhostMood('happy'), 2000);
+    } else {
+      setUserProgress(prev => ({ ...prev, total: prev.total + 1 }));
+    }
+  };
+
   const getWelcomeMessage = () => {
-    const roomHelp: Record<string, string> = {
-      mansion: "🏰 Welcome to the Haunted Mansion! I'm your ghostly guide. Click on any door to enter a security challenge room. Need help navigating? Just ask!",
-      phishing: "👻 Welcome to the Phishing Crypt! I'm your ghostly guide. Need help spotting fake emails? Ask me anything!",
-      password: "🔐 Password Vault here! I can help you understand password strength. What's confusing you?",
-      network: "🌐 Network Chamber guide at your service! Stuck on packet analysis? I'm here to help!",
-      malware: "🦠 Malware Lab assistant here! Need help identifying malicious files? Just ask!",
-      crypto: "🔑 Cryptography Chamber guide! Stuck on a cipher? I can give you hints!",
-      websec: "🌍 Web Security Quest helper! Need hints on XSS, SQLi, or CSRF? I got you!",
-      apisec: "⚡ API Security guide here! Confused about REST vulnerabilities? Ask away!",
-      redteam: "⚔️ Red vs Blue mentor! Need attack or defense strategies? I'm here!",
-      socialeng: "🎭 Social Engineering coach! Stuck on manipulation detection? Let's talk!",
-      wireless: "📡 Wireless Security expert! Confused about rogues or packet capture? Ask me!",
-      terminal: "💻 Terminal guide here! Need help with Linux commands? I'll explain!"
+    const roomHelp: Record<string, { message: string; actions: QuickAction[] }> = {
+      mansion: {
+        message: "👻 Hey there! I'm your friendly ghost guide! Ready to explore the mansion? I can help you find the perfect room to start your cybersecurity journey!",
+        actions: [
+          { label: "🎯 Best room for beginners?", action: "What's the best room for beginners?" },
+          { label: "🏆 Show me all rooms", action: "What rooms are available?" },
+          { label: "📊 How do I track progress?", action: "How do I track my progress?" }
+        ]
+      },
+      phishing: {
+        message: "� Wselcome to the Phishing Crypt! I'm your email detective partner. Let's catch some phishers together! 🎣",
+        actions: [
+          { label: "🔍 How to spot phishing?", action: "how to detect phishing" },
+          { label: "🔗 Check suspicious links", action: "url analysis" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      password: {
+        message: "🔐 Password Vault unlocked! I'll help you become a password security master! 💪",
+        actions: [
+          { label: "✨ Strong password tips", action: "strong password" },
+          { label: "❌ What makes weak?", action: "weak password" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      network: {
+        message: "🌐 Network Chamber activated! Ready to analyze some packets? Let's dive in! 🚀",
+        actions: [
+          { label: "📦 Analyze packets", action: "packet analysis" },
+          { label: "🔌 Common ports", action: "port numbers" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      malware: {
+        message: "🦠 Malware Lab online! Time to hunt some digital nasties! Let's go! 🔬",
+        actions: [
+          { label: "🔍 Detect malware", action: "detect malware" },
+          { label: "⚡ Malware behaviors", action: "malware behavior" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      crypto: {
+        message: "🔑 Cryptography Chamber ready! Let's crack some codes together! 🧩",
+        actions: [
+          { label: "🔄 Caesar cipher help", action: "caesar cipher" },
+          { label: "📊 Frequency analysis", action: "frequency analysis" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      websec: {
+        message: "🌍 Web Security Quest started! Ready to find vulnerabilities? Let's hack (ethically)! 🛡️",
+        actions: [
+          { label: "💉 XSS attacks", action: "xss injection" },
+          { label: "🗄️ SQL injection", action: "sql injection" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      apisec: {
+        message: "⚡ API Security mode activated! Let's secure those endpoints! 🔒",
+        actions: [
+          { label: "🔓 API vulnerabilities", action: "rest api security" },
+          { label: "🔑 Authentication", action: "api authentication" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      redteam: {
+        message: "⚔️ Red vs Blue arena ready! Choose your side and let's strategize! 🎯",
+        actions: [
+          { label: "🔴 Attack strategy", action: "red team attack" },
+          { label: "🔵 Defense strategy", action: "blue team defend" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      socialeng: {
+        message: "🎭 Social Engineering lab open! Let's learn to spot manipulation! 🧠",
+        actions: [
+          { label: "🎪 Detect manipulation", action: "detect social engineering" },
+          { label: "🎣 Phishing tactics", action: "phishing email" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      wireless: {
+        message: "📡 Wireless Security station online! Ready to hunt rogues? Let's scan! 📶",
+        actions: [
+          { label: "🔍 Detect rogues", action: "how to detect rogues" },
+          { label: "📦 Packet capture", action: "packet capture" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      },
+      terminal: {
+        message: "💻 Terminal access granted! Let's master those Linux commands! ⌨️",
+        actions: [
+          { label: "📝 Linux commands", action: "linux commands" },
+          { label: "📁 File operations", action: "file directory" },
+          { label: "💡 Give me a hint", action: "hint" }
+        ]
+      }
     };
 
-    return roomHelp[currentRoom] || "👻 HauntHub Helper here! What room are you in? I can guide you through any challenge!";
+    const roomData = roomHelp[currentRoom] || {
+      message: "👻 HauntHub Helper here! What room are you in? I can guide you through any challenge!",
+      actions: [
+        { label: "🎯 Give me a hint", action: "hint" },
+        { label: "📚 Explain this room", action: "help" },
+        { label: "🏆 How to score?", action: "score points" }
+      ]
+    };
+
+    // Add welcome message with quick actions
+    setTimeout(() => {
+      if (messages.length === 0) {
+        setMessages([{
+          id: Date.now().toString(),
+          text: roomData.message,
+          sender: 'bot',
+          timestamp: new Date(),
+          mood: 'excited',
+          quickActions: roomData.actions,
+          reactions: []
+        }]);
+      }
+    }, 100);
+
+    return roomData.message;
   };
 
   const getStuckHelp = () => {
@@ -117,6 +269,52 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
     };
 
     return stuckHelp[currentRoom] || "Don't give up! Try analyzing the challenge more carefully. What specific part is confusing you?";
+  };
+
+  const getSmartSuggestions = (): string[] => {
+    const suggestions: Record<string, string[]> = {
+      phishing: [
+        "How to check sender authenticity?",
+        "What are common phishing red flags?",
+        "How to verify links safely?"
+      ],
+      password: [
+        "What's a passphrase?",
+        "How long should passwords be?",
+        "Best password manager?"
+      ],
+      network: [
+        "What's a DDoS attack?",
+        "How to read packet headers?",
+        "Common network vulnerabilities?"
+      ],
+      malware: [
+        "Types of malware?",
+        "How does ransomware work?",
+        "Malware analysis tools?"
+      ],
+      crypto: [
+        "What's symmetric encryption?",
+        "RSA vs AES?",
+        "How to crack hashes?"
+      ],
+      websec: [
+        "What's OWASP Top 10?",
+        "How to prevent XSS?",
+        "SQL injection examples?"
+      ],
+      wireless: [
+        "What's an Evil Twin attack?",
+        "How to secure WiFi?",
+        "WPA2 vs WPA3?"
+      ]
+    };
+
+    return suggestions[currentRoom] || [
+      "How do I improve my score?",
+      "What are power-ups?",
+      "Tips for beginners?"
+    ];
   };
 
   const getContextualResponse = (userMessage: string): string => {
@@ -333,8 +531,27 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
       return "Achievements unlock through: high combos, perfect levels, speed runs, using power-ups, completing rooms. Check your stats to see progress!";
     }
 
+    // Encouraging responses
+    if (msg.includes('thanks') || msg.includes('thank you') || msg.includes('helpful')) {
+      setGhostMood('celebrating');
+      return "You're welcome! 🎉 I'm so happy I could help! Keep up the great work - you're doing awesome! Need anything else? 👻✨";
+    }
+
+    if (msg.includes('hard') || msg.includes('difficult') || msg.includes('frustrated')) {
+      return "I know it's tough, but you've got this! 💪 Every expert was once a beginner. Take a deep breath, break it down into smaller steps, and try again. I believe in you! Want a specific hint?";
+    }
+
+    if (msg.includes('give up') || msg.includes('quit') || msg.includes('too hard')) {
+      return "Hey, don't give up! 🌟 You're learning valuable skills here. Remember: every mistake is a lesson, every challenge makes you stronger. Take a break if you need to, but come back - I'll be here to help! What specific part is blocking you?";
+    }
+
+    if (msg.includes('awesome') || msg.includes('great') || msg.includes('love')) {
+      setGhostMood('celebrating');
+      return "That's the spirit! 🎊 Your enthusiasm is contagious! Keep that energy going - you're going to crush these challenges! What's next on your list?";
+    }
+
     // Default response
-    return "I'm here to help! Ask me about: specific challenges, game mechanics, security concepts, or strategies. What's confusing you?";
+    return "I'm here to help! Ask me about: specific challenges, game mechanics, security concepts, or strategies. What's confusing you? 🤔";
   };
 
   const handleSend = async () => {
@@ -550,42 +767,79 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
                 <motion.circle
                   cx="38"
                   cy="45"
-                  r="5"
+                  r={ghostMood === 'excited' ? 6 : 5}
                   fill="currentColor"
                   className="text-gray-900"
-                  animate={{
-                    scaleY: [1, 0.1, 1]
-                  }}
+                  animate={
+                    ghostMood === 'celebrating'
+                      ? { scale: [1, 1.3, 1], y: [0, -2, 0] }
+                      : ghostMood === 'thinking'
+                      ? { x: [0, 2, 0] }
+                      : { scaleY: [1, 0.1, 1] }
+                  }
                   transition={{
-                    duration: 3,
+                    duration: ghostMood === 'celebrating' ? 0.5 : 3,
                     repeat: Infinity,
-                    repeatDelay: 2
+                    repeatDelay: ghostMood === 'celebrating' ? 0 : 2
                   }}
                 />
                 <motion.circle
                   cx="62"
                   cy="45"
-                  r="5"
+                  r={ghostMood === 'excited' ? 6 : 5}
                   fill="currentColor"
                   className="text-gray-900"
-                  animate={{
-                    scaleY: [1, 0.1, 1]
-                  }}
+                  animate={
+                    ghostMood === 'celebrating'
+                      ? { scale: [1, 1.3, 1], y: [0, -2, 0] }
+                      : ghostMood === 'thinking'
+                      ? { x: [0, 2, 0] }
+                      : { scaleY: [1, 0.1, 1] }
+                  }
                   transition={{
-                    duration: 3,
+                    duration: ghostMood === 'celebrating' ? 0.5 : 3,
                     repeat: Infinity,
-                    repeatDelay: 2
+                    repeatDelay: ghostMood === 'celebrating' ? 0 : 2
                   }}
                 />
                 
-                {/* Mouth */}
-                <path
-                  d="M40 60 Q50 70, 60 60"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  fill="none"
-                  className="text-gray-900"
-                />
+                {/* Mouth - changes based on mood */}
+                {ghostMood === 'celebrating' ? (
+                  <motion.path
+                    d="M35 60 Q50 75, 65 60"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    fill="none"
+                    className="text-gray-900"
+                    animate={{ d: ["M35 60 Q50 75, 65 60", "M35 60 Q50 78, 65 60", "M35 60 Q50 75, 65 60"] }}
+                    transition={{ duration: 0.3, repeat: Infinity }}
+                  />
+                ) : ghostMood === 'excited' ? (
+                  <path
+                    d="M35 58 Q50 72, 65 58"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    fill="none"
+                    className="text-gray-900"
+                  />
+                ) : ghostMood === 'thinking' ? (
+                  <ellipse
+                    cx="50"
+                    cy="62"
+                    rx="4"
+                    ry="3"
+                    fill="currentColor"
+                    className="text-gray-900"
+                  />
+                ) : (
+                  <path
+                    d="M40 60 Q50 70, 60 60"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    fill="none"
+                    className="text-gray-900"
+                  />
+                )}
               </svg>
             )}
           </motion.div>
@@ -645,43 +899,157 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
             className="fixed bottom-24 right-8 w-96 h-[600px] bg-gray-800 border-2 border-purple-500 rounded-lg shadow-2xl z-50 flex flex-col"
           >
             {/* Header */}
-            <div className="bg-purple-600 p-4 rounded-t-lg flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Ghost className="w-6 h-6 text-white" />
-                <div>
-                  <div className="text-white font-bold">HauntHub Helper</div>
-                  <div className="text-purple-200 text-xs">Your ghostly guide</div>
+            <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 rounded-t-lg">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <motion.div
+                    animate={
+                      ghostMood === 'celebrating'
+                        ? { rotate: [0, -15, 15, -15, 15, 0], scale: [1, 1.2, 1] }
+                        : ghostMood === 'excited'
+                        ? { y: [0, -5, 0] }
+                        : {}
+                    }
+                    transition={{ duration: 0.5 }}
+                  >
+                    <Ghost className="w-6 h-6 text-white" />
+                  </motion.div>
+                  <div>
+                    <div className="text-white font-bold">HauntHub Helper</div>
+                    <div className="text-purple-200 text-xs">
+                      {ghostMood === 'celebrating' ? '🎉 Awesome!' : 
+                       ghostMood === 'excited' ? '⚡ Ready to help!' :
+                       ghostMood === 'thinking' ? '🤔 Thinking...' :
+                       '👻 Your ghostly guide'}
+                    </div>
+                  </div>
                 </div>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="text-white hover:text-purple-200 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-white hover:text-purple-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              
+              {/* Helpfulness Score */}
+              {userProgress.total > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="flex items-center gap-2 text-xs text-purple-200"
+                >
+                  <Star className="w-3 h-3" />
+                  <span>
+                    {userProgress.helpful} of {userProgress.total} responses helpful
+                  </span>
+                  {userProgress.helpful / userProgress.total > 0.7 && (
+                    <span className="ml-1">🔥</span>
+                  )}
+                </motion.div>
+              )}
             </div>
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-900">
-              {messages.map((msg) => (
+              {messages.map((msg, index) => (
                 <motion.div
                   key={msg.id}
                   initial={{ opacity: 0, x: msg.sender === 'user' ? 20 : -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                  className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
                 >
                   <div
                     className={`max-w-[80%] rounded-lg p-3 ${
                       msg.sender === 'user'
                         ? 'bg-purple-600 text-white'
+                        : msg.mood === 'celebrating'
+                        ? 'bg-gradient-to-r from-yellow-600 to-orange-600 text-white'
+                        : msg.mood === 'excited'
+                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
                         : 'bg-gray-700 text-gray-100'
                     }`}
                   >
                     {msg.sender === 'bot' && (
-                      <Ghost className="w-4 h-4 inline mr-2 text-purple-400" />
+                      <motion.div
+                        animate={msg.mood === 'celebrating' ? { rotate: [0, -10, 10, -10, 10, 0] } : {}}
+                        transition={{ duration: 0.5 }}
+                        className="inline-block mr-2"
+                      >
+                        {msg.mood === 'celebrating' ? (
+                          <Sparkles className="w-4 h-4 inline text-yellow-300" />
+                        ) : msg.mood === 'excited' ? (
+                          <Zap className="w-4 h-4 inline text-pink-300" />
+                        ) : (
+                          <Ghost className="w-4 h-4 inline text-purple-400" />
+                        )}
+                      </motion.div>
                     )}
                     <span className="text-sm">{msg.text}</span>
                   </div>
+
+                  {/* Quick Actions */}
+                  {msg.quickActions && msg.quickActions.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.3 }}
+                      className="flex flex-wrap gap-2 mt-2 max-w-[80%]"
+                    >
+                      {msg.quickActions.map((action, i) => (
+                        <motion.button
+                          key={i}
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => {
+                            setInput(action.action);
+                            setTimeout(() => handleSend(), 100);
+                          }}
+                          className="bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/50 text-purple-300 text-xs px-3 py-1.5 rounded-full transition-colors"
+                        >
+                          {action.label}
+                        </motion.button>
+                      ))}
+                    </motion.div>
+                  )}
+
+                  {/* Reactions */}
+                  {msg.sender === 'bot' && index === messages.length - 1 && !isTyping && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.5 }}
+                      className="flex gap-2 mt-2"
+                    >
+                      <motion.button
+                        whileHover={{ scale: 1.2 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => addReaction(msg.id, '👍')}
+                        className="text-lg hover:bg-gray-700 rounded-full p-1 transition-colors"
+                        disabled={msg.reactions?.includes('👍')}
+                      >
+                        {msg.reactions?.includes('👍') ? '✅' : '👍'}
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.2 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => addReaction(msg.id, '👎')}
+                        className="text-lg hover:bg-gray-700 rounded-full p-1 transition-colors"
+                        disabled={msg.reactions?.includes('👎')}
+                      >
+                        {msg.reactions?.includes('👎') ? '❌' : '👎'}
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.2 }}
+                        whileTap={{ scale: 0.9 }}
+                        onClick={() => addReaction(msg.id, '❤️')}
+                        className="text-lg hover:bg-gray-700 rounded-full p-1 transition-colors"
+                        disabled={msg.reactions?.includes('❤️')}
+                      >
+                        {msg.reactions?.includes('❤️') ? '💖' : '❤️'}
+                      </motion.button>
+                    </motion.div>
+                  )}
                 </motion.div>
               ))}
 
@@ -743,6 +1111,48 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
               </div>
             )}
 
+            {/* Smart Suggestions */}
+            {showSuggestions && messages.length > 2 && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="p-3 bg-gray-800 border-t border-gray-700"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="text-xs text-gray-400 flex items-center gap-1">
+                    <Lightbulb className="w-3 h-3" />
+                    You might also want to know:
+                  </div>
+                  <button
+                    onClick={() => setShowSuggestions(false)}
+                    className="text-gray-500 hover:text-gray-300 text-xs"
+                  >
+                    Hide
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {getSmartSuggestions().map((suggestion, i) => (
+                    <motion.button
+                      key={i}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: i * 0.1 }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => {
+                        setInput(suggestion);
+                        setTimeout(() => handleSend(), 100);
+                      }}
+                      className="bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/50 text-purple-300 text-xs px-3 py-1.5 rounded-full transition-colors"
+                    >
+                      {suggestion}
+                    </motion.button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
             {/* Input */}
             <div className="p-4 bg-gray-800 border-t border-gray-700 rounded-b-lg">
               <div className="flex gap-2">
@@ -751,18 +1161,21 @@ export default function HelpChatbot({ currentRoom, currentLevel, lastAction, wro
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                  placeholder="Ask me anything..."
-                  className="flex-1 bg-gray-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  placeholder="Ask me anything... 👻"
+                  className="flex-1 bg-gray-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 placeholder-gray-400"
                 />
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={handleSend}
                   disabled={!input.trim()}
-                  className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white rounded-lg px-4 py-2"
+                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:from-gray-600 disabled:to-gray-600 text-white rounded-lg px-4 py-2 transition-all"
                 >
                   <Send className="w-5 h-5" />
                 </motion.button>
+              </div>
+              <div className="text-xs text-gray-500 mt-2 text-center">
+                Press Enter to send • React with 👍 if helpful
               </div>
             </div>
           </motion.div>

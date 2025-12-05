@@ -2,17 +2,23 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Stars, Float } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, User as UserIcon, Skull, Flame, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
+import { LogOut, User as UserIcon, Skull, Flame, ZoomIn, ZoomOut, Maximize2, Settings } from 'lucide-react';
 import HauntedMansion from '../components/HauntedMansion';
 import SecurityOverlay from '../components/SecurityOverlay';
 import { useAuth } from '../contexts/AuthContext';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import HelpChatbot from '../components/HelpChatbot';
+import SpookyParticles from '../components/SpookyParticles';
+import AmbientSounds from '../components/AmbientSounds';
+import SettingsPanel from '../components/SettingsPanel';
+import { useMusic } from '../hooks/useMusic';
 
 export default function Mansion() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const controlsRef = useRef<any>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  useMusic('mansion');
 
   const handleLogout = async () => {
     await logout();
@@ -41,6 +47,10 @@ export default function Mansion() {
 
   return (
     <div className="h-screen w-screen relative overflow-hidden">
+      {/* Ambient Effects */}
+      <SpookyParticles />
+      <AmbientSounds type="mansion" />
+      
       {/* 3D Parallax Canvas */}
       <Canvas className="absolute inset-0" style={{ zIndex: 0 }}>
         <PerspectiveCamera makeDefault position={[0, 5, 10]} />
@@ -120,6 +130,15 @@ export default function Mansion() {
                   <span className="text-haunted-green font-bold creepy-text">{user.score} pts</span>
                 </div>
               </div>
+              <motion.button
+                onClick={() => setShowSettings(true)}
+                whileHover={{ scale: 1.1, rotate: 90 }}
+                whileTap={{ scale: 0.9 }}
+                className="eerie-button p-3 rounded-lg group nightmare-glow"
+                title="⚙️ Settings"
+              >
+                <Settings className="w-6 h-6 text-haunted-purple group-hover:text-haunted-orange transition-colors drop-shadow-[0_0_10px_rgba(139,92,246,0.8)]" />
+              </motion.button>
               <motion.button
                 onClick={handleLogout}
                 whileHover={{ scale: 1.1, rotate: 180 }}
@@ -231,6 +250,7 @@ export default function Mansion() {
       </motion.div>
 
       <HelpChatbot currentRoom="mansion" />
+      <SettingsPanel isOpen={showSettings} onClose={() => setShowSettings(false)} />
     </div>
   );
 }

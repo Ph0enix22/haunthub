@@ -232,4 +232,147 @@ export const apiSecAPI = {
   },
 };
 
+export const wirelessAPI = {
+  getChallenge: async (level: number = 1) => {
+    const response = await api.get(`/wireless/challenge?level=${level}`);
+    return response.data;
+  },
+  
+  submitAnswer: async (apId: number, isRogue: boolean, level: number) => {
+    const response = await api.post('/wireless/submit', { apId, isRogue, level });
+    return response.data;
+  },
+  
+  getTips: async () => {
+    const response = await api.get('/wireless/tips');
+    return response.data;
+  },
+};
+
+export const aimlAPI = {
+  getAdaptiveDifficulty: async (roomId: string) => {
+    const response = await api.get(`/aiml/adaptive-difficulty?roomId=${roomId}`);
+    return response.data;
+  },
+  
+  submitPerformance: async (roomId: string, score: number) => {
+    const response = await api.post('/aiml/performance', { roomId, score });
+    return response.data;
+  },
+  
+  getHints: async (challengeId: string, difficulty: string, userMastery: number) => {
+    const response = await api.get(`/aiml/hints/${challengeId}?difficulty=${difficulty}&userMastery=${userMastery}`);
+    return response.data;
+  },
+  
+  getLearningPath: async () => {
+    const response = await api.get('/aiml/learning-path');
+    return response.data;
+  },
+  
+  getInsights: async () => {
+    const response = await api.get('/aiml/insights');
+    return response.data;
+  },
+  
+  getAnalytics: async () => {
+    const response = await api.get('/aiml/analytics');
+    return response.data;
+  },
+};
+
+export const gamificationAPI = {
+  getStreak: async () => {
+    const response = await api.get('/gamification/streak');
+    return response.data;
+  },
+  
+  updateStreak: async () => {
+    const response = await api.post('/gamification/streak');
+    return response.data;
+  },
+  
+  getDailyRewards: async () => {
+    const response = await api.get('/gamification/daily-rewards');
+    return response.data;
+  },
+  
+  startBossBattle: async (bossType: string, difficulty: string) => {
+    const response = await api.post('/gamification/boss-battle/start', { bossType, difficulty });
+    return response.data;
+  },
+  
+  bossBattleAction: async (battleId: string, damage: number) => {
+    const response = await api.post(`/gamification/boss-battle/${battleId}/action`, { damage });
+    return response.data;
+  },
+  
+  getPrestige: async () => {
+    const response = await api.get('/gamification/prestige');
+    return response.data;
+  },
+  
+  prestigeUp: async () => {
+    const response = await api.post('/gamification/prestige');
+    return response.data;
+  },
+  
+  getPowerUps: async () => {
+    const response = await api.get('/gamification/powerups');
+    return response.data;
+  },
+  
+  getSeasonalEvent: async () => {
+    const response = await api.get('/gamification/seasonal-event');
+    return response.data;
+  },
+};
+
+export const horrorAPI = {
+  getFearLevel: async () => {
+    const response = await api.get('/horror/fear-level');
+    return response.data;
+  },
+  
+  updateFearLevel: async (action: 'increase' | 'decrease', amount: number) => {
+    const response = await api.post('/horror/fear-level', { action, amount });
+    return response.data;
+  },
+  
+  getEvent: async (roomType: string, fearLevel: number) => {
+    const response = await api.get(`/horror/event?roomType=${roomType}&fearLevel=${fearLevel}`);
+    return response.data;
+  },
+  
+  spawnEntity: async (fearLevel: number) => {
+    const response = await api.post('/horror/entity/spawn', { fearLevel });
+    return response.data;
+  },
+  
+  getEntities: async () => {
+    const response = await api.get('/horror/entities');
+    return response.data;
+  },
+  
+  dismissEntity: async (entityId: string) => {
+    const response = await api.post(`/horror/entity/${entityId}/dismiss`);
+    return response.data;
+  },
+  
+  getAtmosphere: async (fearLevel: number) => {
+    const response = await api.get(`/horror/atmosphere?fearLevel=${fearLevel}`);
+    return response.data;
+  },
+  
+  getCursedItem: async (rarity: string) => {
+    const response = await api.get(`/horror/cursed-item?rarity=${rarity}`);
+    return response.data;
+  },
+  
+  applyPsychologicalEffect: async (fearLevel: number, failureCount: number) => {
+    const response = await api.post('/horror/psychological-effect', { fearLevel, failureCount });
+    return response.data;
+  },
+};
+
 export default api;

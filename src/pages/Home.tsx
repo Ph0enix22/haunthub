@@ -1,13 +1,16 @@
-import { motion, useAnimation } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Skull, Eye, Flame } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import SpookyParticles from '../components/SpookyParticles';
+import AmbientSounds from '../components/AmbientSounds';
+import { useMusic } from '../hooks/useMusic';
 
 export default function Home() {
   const navigate = useNavigate();
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isShaking, setIsShaking] = useState(false);
-  const controls = useAnimation();
+  useMusic('menu');
 
   // Mouse tracking for flashlight effect
   useEffect(() => {
@@ -36,6 +39,10 @@ export default function Home() {
 
   return (
     <div className={`min-h-screen bg-[#0a0a0a] relative overflow-hidden crt-scanlines digital-noise ${isShaking ? 'animate-[screen-shake_0.5s_ease-in-out]' : ''}`}>
+      {/* Ambient Effects */}
+      <SpookyParticles />
+      <AmbientSounds type="menu" />
+      
       {/* Interactive Flashlight Effect */}
       <div
         className="fixed pointer-events-none z-30 mix-blend-screen"
@@ -215,6 +222,23 @@ export default function Home() {
                 SIGN IN
               </span>
             </motion.button>
+          </motion.div>
+
+          {/* Enhanced Features Demo Link */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 4, duration: 0.8 }}
+            className="mt-8"
+          >
+            <button
+              onClick={() => navigate('/enhanced-features')}
+              className="text-green-500 hover:text-green-400 font-mono text-sm uppercase tracking-wider transition-colors duration-300 flex items-center gap-2 mx-auto border border-green-500/30 px-6 py-3 rounded hover:border-green-400/50 hover:bg-green-500/5"
+            >
+              <Skull className="w-4 h-4" />
+              View Enhanced Features Demo
+              <Skull className="w-4 h-4" />
+            </button>
           </motion.div>
         </div>
       </div>

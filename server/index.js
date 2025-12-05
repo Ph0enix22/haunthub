@@ -19,6 +19,10 @@ import wirelessRoutes from './routes/wireless.js';
 import chatbotRoutes from './routes/chatbot.js';
 import challengesRoutes from './routes/challenges.js';
 import progressRoutes from './routes/progress.js';
+import forensicsRoutes from './routes/forensics.js';
+import aimlRoutes from './routes/aiml.js';
+import gamificationRoutes from './routes/gamification.js';
+import horrorRoutes from './routes/horror.js';
 dotenv.config();
 
 const app = express();
@@ -27,7 +31,7 @@ const PORT = process.env.PORT || 3000;
 // Security middleware
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: ['http://localhost:5173', 'http://localhost:5174'],
   credentials: true,
 }));
 
@@ -59,6 +63,10 @@ app.use('/api/wireless', wirelessRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/challenges', challengesRoutes);
 app.use('/api/progress', progressRoutes);
+app.use('/api/forensics', forensicsRoutes);
+app.use('/api/aiml', aimlRoutes);
+app.use('/api/gamification', gamificationRoutes);
+app.use('/api/horror', horrorRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -75,4 +83,5 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`🎃 HauntHub server running on port ${PORT}`);
+  console.log(`✅ CORS: localhost:5173, localhost:5174`);
 });

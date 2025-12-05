@@ -26,11 +26,11 @@ function base64Decode(text) {
 // 50 unique crypto challenges - mix of decryption and concept questions
 const cryptoChallenges = [
   // EASY DECRYPTION (10 challenges)
-  { id: uuidv4(), challengechallengeType: 'decrypt', type: 'caesar', difficulty: 'easy', ciphertext: 'Khoor Zruog', plaintext: 'Hello World', hint: 'Caesar cipher shift 3', explanation: 'Caesar cipher shifts each letter by 3 positions forward in alphabet.' },
-  { id: uuidv4(), challengechallengeType: 'decrypt', type: 'base64', difficulty: 'easy', ciphertext: 'U2VjdXJpdHk=', plaintext: 'Security', hint: 'Base64 encoding', explanation: 'Base64 converts binary to ASCII text, commonly used for data transmission.' },
-  { id: uuidv4(), challengechallengeType: 'decrypt', type: 'reverse', difficulty: 'easy', ciphertext: 'drowssaP', plaintext: 'Password', hint: 'Read it backwards', explanation: 'Simple reverse cipher - text written backwards.' },
-  { id: uuidv4(), challengechallengeType: 'decrypt', type: 'hex', difficulty: 'easy', ciphertext: '48656c6c6f', plaintext: 'Hello', hint: 'Hexadecimal encoding', explanation: 'Each pair of hex digits represents one ASCII character.' },
-  { id: uuidv4(), challengechallengeType: 'decrypt', type: 'caesar', difficulty: 'easy', ciphertext: 'Jvyy Hjjlzz', plaintext: 'Full Access', hint: 'Caesar shift 7', explanation: 'Each letter shifted 7 positions forward.' },
+  { id: uuidv4(), challengeType: 'decrypt', method: 'caesar', difficulty: 'easy', ciphertext: 'Khoor Zruog', plaintext: 'Hello World', hint: 'Caesar cipher shift 3', explanation: 'Caesar cipher shifts each letter by 3 positions forward in alphabet.' },
+  { id: uuidv4(), challengeType: 'decrypt', method: 'base64', difficulty: 'easy', ciphertext: 'U2VjdXJpdHk=', plaintext: 'Security', hint: 'Base64 encoding', explanation: 'Base64 converts binary to ASCII text, commonly used for data transmission.' },
+  { id: uuidv4(), challengeType: 'decrypt', method: 'reverse', difficulty: 'easy', ciphertext: 'drowssaP', plaintext: 'Password', hint: 'Read it backwards', explanation: 'Simple reverse cipher - text written backwards.' },
+  { id: uuidv4(), challengeType: 'decrypt', method: 'hex', difficulty: 'easy', ciphertext: '48656c6c6f', plaintext: 'Hello', hint: 'Hexadecimal encoding', explanation: 'Each pair of hex digits represents one ASCII character.' },
+  { id: uuidv4(), challengeType: 'decrypt', method: 'caesar', difficulty: 'easy', ciphertext: 'Jvyy Hjjlzz', plaintext: 'Full Access', hint: 'Caesar shift 7', explanation: 'Each letter shifted 7 positions forward.' },
   { id: uuidv4(), challengeType: 'decrypt', method: 'base64', difficulty: 'easy', ciphertext: 'Q3liZXJTZWN1cml0eQ==', plaintext: 'CyberSecurity', hint: 'Base64 encoded', explanation: 'Base64 is encoding, not encryption - easily reversible.' },
   { id: uuidv4(), challengeType: 'decrypt', method: 'reverse', difficulty: 'easy', ciphertext: 'kcattA', plaintext: 'Attack', hint: 'Mirror image', explanation: 'Reverse cipher simply reverses the string.' },
   { id: uuidv4(), challengeType: 'decrypt', method: 'hex', difficulty: 'easy', ciphertext: '4861636b6572', plaintext: 'Hacker', hint: 'Hex to ASCII', explanation: 'Hexadecimal representation of ASCII characters.' },

@@ -6,6 +6,9 @@ import { networkAPI } from '../services/api';
 import type { NetworkAnomaly } from '../types';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 import HelpChatbot from '../components/HelpChatbot';
+import NetworkVisualization from '../components/NetworkVisualization';
+import ComboMultiplier from '../components/ComboMultiplier';
+import StatsDashboard from '../components/StatsDashboard';
 
 export default function NetworkRoom() {
   const navigate = useNavigate();
@@ -14,6 +17,9 @@ export default function NetworkRoom() {
   const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null);
   const [result, setResult] = useState<{ correct: boolean; message: string } | null>(null);
   const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [totalAttempts, setTotalAttempts] = useState(0);
+  const [correctAnswers, setCorrectAnswers] = useState(0);
   const { jumpscareState, triggerJumpscare } = useJumpscare();
 
   useEffect(() => {
@@ -37,16 +43,21 @@ export default function NetworkRoom() {
   const handleSubmit = async () => {
     if (!anomaly || selectedAnswer === null) return;
 
+    setTotalAttempts(prev => prev + 1);
     try {
       const response = await networkAPI.analyzeTraffic(anomaly.id, selectedAnswer);
       setResult(response);
       if (response.correct) {
         setScore(score + 15);
+        setCombo(prev => prev + 1);
+        setCorrectAnswers(prev => prev + 1);
       } else {
+        setCombo(0);
         triggerJumpscare('exploit');
       }
     } catch (error) {
       console.error('Failed to submit answer:', error);
+      setCombo(0);
       triggerJumpscare('critical');
     }
   };
@@ -93,8 +104,31 @@ export default function NetworkRoom() {
             <h1 className="text-3xl font-bold text-haunted-purple">Network Chamber</h1>
           </div>
 
+          {/* Stats Dashboard */}
+          <div className="mb-6">
+            <StatsDashboard
+              score={score}
+              accuracy={totalAttempts > 0 ? Math.round((correctAnswers / totalAttempts) * 100) : 0}
+              streak={combo}
+              totalAttempts={totalAttempts}
+              correctAnswers={correctAnswers}
+            />
+          </div>
+
+          {/* Combo Multiplier */}
+          <ComboMultiplier combo={combo} show={combo >= 2} />
+
           {anomaly && (
             <div className="space-y-6">
+              {/* Network Visualization */}
+              <NetworkVisualization
+                sourceIP={anomaly.sourceIP}
+                destinationIP={anomaly.destinationIP}
+                protocol={anomaly.protocol}
+                isAnomaly={anomaly.isAnomaly}
+                severity={anomaly.severity}
+              />
+
               <div className="bg-gray-800 p-6 rounded-lg font-mono text-sm">
                 <div className="grid grid-cols-2 gap-4">
                   <div>

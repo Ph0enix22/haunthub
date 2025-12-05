@@ -9,113 +9,150 @@ interface Room {
   description: string;
   color: string;
   path: string;
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  difficulty: 'novice' | 'apprentice' | 'expert' | 'master';
+  skulls: number;
+  estimatedTime: string;
 }
 
 const roomsByDifficulty = {
-  beginner: [
+  novice: [
     {
       id: 'terminal',
       name: 'Terminal Simulator',
       icon: <Terminal className="w-6 h-6" />,
-      description: 'Master Linux commands',
+      description: '41 Linux commands • Foundation',
       color: 'haunted-green',
       path: '/room/terminal',
-      difficulty: 'beginner' as const,
+      difficulty: 'novice' as const,
+      skulls: 1,
+      estimatedTime: '5-10 min',
     },
     {
       id: 'phishing',
       name: 'Phishing Crypt',
       icon: <Mail className="w-6 h-6" />,
-      description: 'Detect haunted emails',
+      description: 'Email threats • Pattern recognition',
       color: 'haunted-green',
       path: '/room/phishing',
-      difficulty: 'beginner' as const,
+      difficulty: 'novice' as const,
+      skulls: 2,
+      estimatedTime: '5-10 min',
     },
     {
       id: 'password',
       name: 'Password Vault',
       icon: <Lock className="w-6 h-6" />,
-      description: 'Test your defenses',
+      description: 'Strength analysis • Best practices',
       color: 'haunted-green',
       path: '/room/password',
-      difficulty: 'beginner' as const,
+      difficulty: 'novice' as const,
+      skulls: 2,
+      estimatedTime: '5-10 min',
     },
   ],
-  intermediate: [
+  apprentice: [
     {
       id: 'network',
       name: 'Network Chamber',
       icon: <Network className="w-6 h-6" />,
-      description: 'Track ghost footprints',
-      color: 'haunted-orange',
+      description: 'Traffic analysis • Anomaly detection',
+      color: 'yellow-500',
       path: '/room/network',
-      difficulty: 'intermediate' as const,
-    },
-    {
-      id: 'websec',
-      name: 'Web Security Quest',
-      icon: <Globe className="w-6 h-6" />,
-      description: 'Epic web security quests',
-      color: 'haunted-orange',
-      path: '/room/websec',
-      difficulty: 'intermediate' as const,
+      difficulty: 'apprentice' as const,
+      skulls: 3,
+      estimatedTime: '10-20 min',
     },
     {
       id: 'malware',
       name: 'Malware Laboratory',
       icon: <Bug className="w-6 h-6" />,
-      description: 'Analyze cursed files',
-      color: 'haunted-orange',
+      description: 'Behavior analysis • Threat classification',
+      color: 'yellow-500',
       path: '/room/malware',
-      difficulty: 'intermediate' as const,
+      difficulty: 'apprentice' as const,
+      skulls: 3,
+      estimatedTime: '10-20 min',
     },
     {
       id: 'socialeng',
       name: 'Social Engineering Lab',
       icon: <Users className="w-6 h-6" />,
-      description: 'Detect manipulation',
-      color: 'haunted-orange',
+      description: 'Manipulation tactics • Psychology',
+      color: 'yellow-500',
       path: '/room/socialeng',
-      difficulty: 'intermediate' as const,
+      difficulty: 'apprentice' as const,
+      skulls: 3,
+      estimatedTime: '10-20 min',
     },
     {
       id: 'wireless',
       name: 'Wireless Security Hunt',
       icon: <Wifi className="w-6 h-6" />,
-      description: 'Hunt rogue networks',
-      color: 'haunted-orange',
+      description: 'WiFi protocols • Rogue AP detection',
+      color: 'yellow-500',
       path: '/room/wireless',
-      difficulty: 'intermediate' as const,
+      difficulty: 'apprentice' as const,
+      skulls: 3,
+      estimatedTime: '10-20 min',
     },
   ],
-  advanced: [
+  expert: [
+    {
+      id: 'websec',
+      name: 'Web Security Quest',
+      icon: <Globe className="w-6 h-6" />,
+      description: '50 quests • OWASP Top 10',
+      color: 'haunted-orange',
+      path: '/room/websec',
+      difficulty: 'expert' as const,
+      skulls: 4,
+      estimatedTime: '20-30 min',
+    },
     {
       id: 'crypto',
       name: 'Cryptography Chamber',
       icon: <Key className="w-6 h-6" />,
-      description: 'Decrypt secret messages',
-      color: 'haunted-purple',
+      description: 'Ciphers • Modern encryption',
+      color: 'haunted-orange',
       path: '/room/crypto',
-      difficulty: 'advanced' as const,
+      difficulty: 'expert' as const,
+      skulls: 4,
+      estimatedTime: '20-30 min',
     },
     {
       id: 'apisec',
       name: 'API Security Dungeon',
       icon: <Zap className="w-6 h-6" />,
-      description: '30 haunted API levels',
-      color: 'haunted-purple',
+      description: '30 levels • JWT • OAuth',
+      color: 'haunted-orange',
       path: '/room/apisec',
-      difficulty: 'advanced' as const,
+      difficulty: 'expert' as const,
+      skulls: 4,
+      estimatedTime: '20-30 min',
     },
     {
+      id: 'forensics',
+      name: 'Forensics Lab',
+      icon: <Terminal className="w-6 h-6" />,
+      description: 'Digital investigation • Evidence analysis',
+      color: 'haunted-orange',
+      path: '/room/forensics',
+      difficulty: 'expert' as const,
+      skulls: 4,
+      estimatedTime: '20-30 min',
+    },
+  ],
+  master: [
+    {
       id: 'redteam',
-      name: 'Red vs Blue Arena',
+      name: 'Red Team Operations',
       icon: <Swords className="w-6 h-6" />,
-      description: 'Attack or defend',
+      description: 'Penetration testing • Exploitation',
       color: 'haunted-purple',
       path: '/room/redteam',
-      difficulty: 'advanced' as const,
+      difficulty: 'master' as const,
+      skulls: 5,
+      estimatedTime: '30-60 min',
     },
   ],
 };
@@ -137,9 +174,26 @@ export default function RoomSelector({ onSelectRoom, selectedRoom, standalone = 
   };
 
   const difficultyLabels = {
-    beginner: { label: '💀 BEGINNER NIGHTMARES', color: 'text-haunted-green screaming-text' },
-    intermediate: { label: '🔥 INTERMEDIATE HORRORS', color: 'text-haunted-orange screaming-text' },
-    advanced: { label: '☠️ ADVANCED TERRORS', color: 'text-haunted-purple screaming-text' },
+    novice: { 
+      label: '💀 TIER 1: NOVICE NIGHTMARES', 
+      color: 'text-haunted-green screaming-text',
+      subtitle: 'Foundation • Perfect for beginners • 5-10 min'
+    },
+    apprentice: { 
+      label: '🔥 TIER 2: APPRENTICE HORRORS', 
+      color: 'text-yellow-500 screaming-text',
+      subtitle: 'Technical skills • Intermediate level • 10-20 min'
+    },
+    expert: { 
+      label: '⚡ TIER 3: EXPERT TERRORS', 
+      color: 'text-haunted-orange screaming-text',
+      subtitle: 'Advanced concepts • Complex challenges • 20-30 min'
+    },
+    master: { 
+      label: '☠️ TIER 4: MASTER NIGHTMARES', 
+      color: 'text-haunted-purple screaming-text',
+      subtitle: 'Elite challenges • Ultimate test • 30-60 min'
+    },
   };
 
   return (
@@ -158,15 +212,20 @@ export default function RoomSelector({ onSelectRoom, selectedRoom, standalone = 
         <div className="flex flex-col gap-8 relative z-10">
           {Object.entries(roomsByDifficulty).map(([difficulty, rooms]) => (
             <div key={difficulty}>
-              <motion.div 
-                className={`text-base font-black mb-4 ${difficultyLabels[difficulty as keyof typeof difficultyLabels].color}`}
-                animate={{ 
-                  scale: [1, 1.02, 1],
-                }}
-                transition={{ duration: 2, repeat: Infinity }}
-              >
-                {difficultyLabels[difficulty as keyof typeof difficultyLabels].label}
-              </motion.div>
+              <div className="mb-4">
+                <motion.div 
+                  className={`text-base font-black ${difficultyLabels[difficulty as keyof typeof difficultyLabels].color}`}
+                  animate={{ 
+                    scale: [1, 1.02, 1],
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  {difficultyLabels[difficulty as keyof typeof difficultyLabels].label}
+                </motion.div>
+                <div className="text-xs text-gray-400 mt-1 font-semibold">
+                  {difficultyLabels[difficulty as keyof typeof difficultyLabels].subtitle}
+                </div>
+              </div>
               <div className="blood-drip mb-4" />
               
               <div className="flex gap-4">
@@ -202,8 +261,26 @@ export default function RoomSelector({ onSelectRoom, selectedRoom, standalone = 
                     >
                       {room.icon}
                     </motion.div>
+                    
+                    {/* Skull Difficulty Indicator */}
+                    <div className="flex gap-0.5 justify-center mb-1">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <span 
+                          key={i} 
+                          className={`text-xs ${i < room.skulls ? 'text-red-500' : 'text-gray-700'}`}
+                        >
+                          💀
+                        </span>
+                      ))}
+                    </div>
+                    
                     <div className="text-sm font-bold text-center creepy-text relative z-10">{room.name}</div>
-                    <div className="text-xs text-gray-400 text-center relative z-10">{room.description}</div>
+                    <div className="text-xs text-gray-400 text-center relative z-10 mb-1">{room.description}</div>
+                    
+                    {/* Time Estimate */}
+                    <div className="text-xs text-haunted-green font-semibold relative z-10">
+                      ⏱️ {room.estimatedTime}
+                    </div>
                     
                     {selectedRoom === room.id && (
                       <motion.div

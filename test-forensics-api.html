@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forensics API Test</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { color: #8B5CF6; }
+        button {
+            background: #8B5CF6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button:hover { background: #7C3AED; }
+        .result {
+            background: #2a2a2a;
+            border: 2px solid #8B5CF6;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .success { border-color: #10B981; color: #10B981; }
+        .error { border-color: #EF4444; color: #EF4444; }
+        .status { margin: 10px 0; padding: 10px; background: #2a2a2a; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Forensics Lab API Test</h1>
+    <p>This page tests the Forensics API independently of the React app.</p>
+    
+    <div class="status">
+        <strong>Backend URL:</strong> <span id="backend-url">http://localhost:3000</span><br>
+        <strong>Status:</strong> <span id="status">Not tested</span>
+    </div>
+
+    <div>
+        <button onclick="testHealth()">1. Test Health Check</button>
+        <button onclick="testForensicsAPI('easy')">2. Test Easy Case</button>
+        <button onclick="testForensicsAPI('medium')">3. Test Medium Case</button>
+        <button onclick="testForensicsAPI('hard')">4. Test Hard Case</button>
+        <button onclick="testListCases()">5. List All Cases</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:3000';
+        
+        function addResult(title, data, isError = false) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = 'result ' + (isError ? 'error' : 'success');
+            div.innerHTML = `<strong>${title}</strong>\n${JSON.stringify(data, null, 2)}`;
+            results.insertBefore(div, results.firstChild);
+        }
+
+        function updateStatus(message, isError = false) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.style.color = isError ? '#EF4444' : '#10B981';
+        }
+
+        async function testHealth() {
+            try {
+                updateStatus('Testing...');
+                const response = await fetch(`${BACKEND_URL}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    addResult('✅ Health Check', data);
+                    updateStatus('Backend is running!');
+                } else {
+                    addResult('❌ Health Check Failed', { status: response.status, data }, true);
+                    updateStatus('Backend returned error', true);
+                }
+            } catch (error) {
+                addResult('❌ Health Check Error', { error: error.message }, true);
+                updateStatus('Cannot connect to backend!', true);
+            }
+        }
+
+        async function testForensicsAPI(difficulty) {
+            try {
+                updateStatus(`Testing ${difficulty} case...`);
+                const response = await fetch(`${BACKEND_URL}/api/forensics/case?difficulty=${difficulty}`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult(`✅ Forensics API (${difficulty})`, {
+                        success: data.success,
+                        caseId: data.case.id,
+                        title: data.case.title,
+                        evidenceCount: data.case.evidence.length,
+                        questionCount: data.case.questions.length,
+                        timeLimit: data.case.timeLimit,
+                        fullCase: data.case
+                    });
+                    updateStatus(`${difficulty} case loaded successfully!`);
+                } else {
+                    addResult(`❌ Forensics API Failed (${difficulty})`, data, true);
+                    updateStatus('API returned error', true);
+                }
+            } catch (error) {
+                addResult(`❌ Forensics API Error (${difficulty})`, { error: error.message }, true);
+                updateStatus('Cannot connect to forensics API!', true);
+            }
+        }
+
+        async function testListCases() {
+            try {
+                updateStatus('Listing cases...');
+                const response = await fetch(`${BACKEND_URL}/api/forensics/cases`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    addResult('✅ List Cases', data);
+                    updateStatus(`Found ${data.cases.length} case templates`);
+                } else {
+                    addResult('❌ List Cases Failed', data, true);
+                    updateStatus('API returned error', true);
+                }
+            } catch (error) {
+                addResult('❌ List Cases Error', { error: error.message }, true);
+                updateStatus('Cannot connect to API!', true);
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            updateStatus('Not tested');
+        }
+
+        // Auto-test on load
+        window.onload = () => {
+            console.log('🔍 Forensics API Test Page Loaded');
+            console.log('Click buttons to test the API');
+            
+            // Auto-run health check
+            setTimeout(testHealth, 500);
+        };
+    </script>
+</body>
+</html>

@@ -1,25 +1,49 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Crown, Medal } from 'lucide-react';
-import { leaderboardAPI } from '../services/api';
+import { Trophy, Crown, Medal, RefreshCw } from 'lucide-react';
+import { leaderboardService } from '../services/leaderboardService';
 import type { LeaderboardEntry } from '../types';
 
 export default function Leaderboard() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     loadLeaderboard();
+
+    // Subscribe to real-time updates
+    const unsubscribe = leaderboardService.subscribe((newEntries) => {
+      setEntries(newEntries);
+    });
+
+    // Auto-refresh every minute
+    const refreshInterval = leaderboardService.startAutoRefresh(60000);
+
+    return () => {
+      unsubscribe();
+      leaderboardService.stopAutoRefresh(refreshInterval);
+    };
   }, []);
 
   const loadLeaderboard = async () => {
     try {
-      const data = await leaderboardAPI.getTop(10);
+      const data = await leaderboardService.getTopPlayers(10);
       setEntries(data);
     } catch (error) {
       console.error('Failed to load leaderboard:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const data = await leaderboardService.getTopPlayers(10, true);
+      setEntries(data);
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -57,14 +81,26 @@ export default function Leaderboard() {
     >
       <div className="fog-effect opacity-30" />
       
-      <div className="flex items-center gap-3 mb-4 relative z-10">
-        <motion.div
-          animate={{ rotate: [0, -10, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
+      <div className="flex items-center justify-between mb-4 relative z-10">
+        <div className="flex items-center gap-3">
+          <motion.div
+            animate={{ rotate: [0, -10, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <Trophy className="w-8 h-8 text-haunted-orange drop-shadow-[0_0_15px_rgba(249,115,22,1)]" />
+          </motion.div>
+          <h2 className="text-3xl font-black blood-text creepy-text">👑 HALL OF SOULS 👑</h2>
+        </div>
+        <motion.button
+          whileHover={{ scale: 1.1, rotate: 180 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="p-2 rounded-lg hover:bg-haunted-orange/20 transition-colors"
+          title="Refresh Leaderboard"
         >
-          <Trophy className="w-8 h-8 text-haunted-orange drop-shadow-[0_0_15px_rgba(249,115,22,1)]" />
-        </motion.div>
-        <h2 className="text-3xl font-black blood-text creepy-text">👑 HALL OF SOULS 👑</h2>
+          <RefreshCw className={`w-5 h-5 text-haunted-orange ${refreshing ? 'animate-spin' : ''}`} />
+        </motion.button>
       </div>
       <div className="blood-drip mb-5" />
 

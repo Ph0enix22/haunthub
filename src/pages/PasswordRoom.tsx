@@ -8,6 +8,7 @@ import HorrorEffects from '../components/HorrorEffects';
 import { useHorrorTrigger } from '../hooks/useHorrorTrigger';
 import { Jumpscare, useJumpscare } from '../components/JumpscareSystem';
 import HelpChatbot from '../components/HelpChatbot';
+import PasswordCrackingSimulator from '../components/PasswordCrackingSimulator';
 
 export default function PasswordRoom() {
   const navigate = useNavigate();
@@ -292,6 +293,20 @@ export default function PasswordRoom() {
                     </div>
                   )}
                 </motion.div>
+              )}
+
+              {/* Password Cracking Simulator */}
+              {analysis && (
+                <div className="mt-6">
+                  <PasswordCrackingSimulator
+                    password={password}
+                    strength={analysis.strength}
+                    crackTime={analysis.crackTime}
+                    onComplete={() => {
+                      setScore(score + 5);
+                    }}
+                  />
+                </div>
               )}
             </div>
           )}
