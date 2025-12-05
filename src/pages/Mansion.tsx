@@ -15,8 +15,13 @@ export default function Mansion() {
   const controlsRef = useRef<any>(null);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/');
+    try {
+      await logout();
+      navigate('/');
+      window.location.reload(); // Force reload to clear state
+    } catch (error) {
+      console.error('Logout error:', error);
+    }
   };
 
   const handleZoomIn = () => {
