@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Volume2, VolumeX, Music, Bell, Eye, Palette, Zap, Save } from 'lucide-react';
 import { useSound } from '../contexts/SoundContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { useState, useEffect } from 'react';
 import { musicSystem } from '../services/musicSystem';
 
@@ -11,6 +12,7 @@ interface SettingsPanelProps {
 
 export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
   const { soundEnabled, toggleSound } = useSound();
+  const { theme, setTheme } = useTheme();
   const [settings, setSettings] = useState({
     musicVolume: 70,
     sfxVolume: 80,
@@ -203,26 +205,62 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <Palette className="w-4 h-4 text-haunted-orange" />
-                      <span className="text-white text-sm font-semibold">Theme</span>
+                      <span className="text-white text-sm font-semibold">UI Theme</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(['dark', 'darker', 'blood'] as const).map((theme) => (
-                        <motion.button
-                          key={theme}
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => setSettings({ ...settings, theme })}
-                          className={`p-2 rounded-lg border-2 transition-all ${
-                            settings.theme === theme
-                              ? 'border-haunted-orange bg-haunted-orange/20'
-                              : 'border-gray-700 bg-gray-800/50 hover:border-gray-600'
-                          }`}
-                        >
-                          <div className="text-white text-sm font-semibold capitalize">{theme}</div>
-                        </motion.button>
-                      ))}
+                    <div className="grid grid-cols-2 gap-2">
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => setTheme('horror')}
+                        className={`p-2 rounded-lg border-2 transition-all ${
+                          theme === 'horror'
+                            ? 'border-haunted-orange bg-haunted-orange/20'
+                            : 'border-gray-700 bg-gray-800/50 hover:border-gray-600'
+                        }`}
+                      >
+                        <div className="text-white text-sm font-semibold">🎃 Horror</div>
+                      </motion.button>
+                      <motion.button
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => setTheme('professional')}
+                        className={`p-2 rounded-lg border-2 transition-all ${
+                          theme === 'professional'
+                            ? 'border-haunted-orange bg-haunted-orange/20'
+                            : 'border-gray-700 bg-gray-800/50 hover:border-gray-600'
+                        }`}
+                      >
+                        <div className="text-white text-sm font-semibold">💼 Professional</div>
+                      </motion.button>
                     </div>
                   </div>
+
+                  {/* Color Theme (only for horror mode) */}
+                  {theme === 'horror' && (
+                    <div className="mt-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Palette className="w-4 h-4 text-haunted-orange" />
+                        <span className="text-white text-sm font-semibold">Color Scheme</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(['dark', 'darker', 'blood'] as const).map((colorTheme) => (
+                          <motion.button
+                            key={colorTheme}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => setSettings({ ...settings, theme: colorTheme })}
+                            className={`p-2 rounded-lg border-2 transition-all ${
+                              settings.theme === colorTheme
+                                ? 'border-haunted-orange bg-haunted-orange/20'
+                                : 'border-gray-700 bg-gray-800/50 hover:border-gray-600'
+                            }`}
+                          >
+                            <div className="text-white text-sm font-semibold capitalize">{colorTheme}</div>
+                          </motion.button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Notifications */}

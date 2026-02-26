@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Particle {
   id: number;
@@ -11,6 +12,7 @@ interface Particle {
 }
 
 export default function SpookyParticles() {
+  const { theme } = useTheme();
   const [particles, setParticles] = useState<Particle[]>([]);
 
   useEffect(() => {
@@ -28,6 +30,11 @@ export default function SpookyParticles() {
     }
     setParticles(newParticles);
   }, []);
+
+  // Don't render particles in professional theme
+  if (theme === 'professional') {
+    return null;
+  }
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">

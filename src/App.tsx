@@ -3,8 +3,11 @@ import { motion } from 'framer-motion';
 import { AuthProvider } from './contexts/AuthContext';
 import { SoundProvider } from './contexts/SoundContext';
 import { UserProfileProvider } from './contexts/UserProfileContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import SoundToggle from './components/SoundToggle';
+import ThemeToggle from './components/ThemeToggle';
+import ThemeDebug from './components/ThemeDebug';
 import Home from './pages/Home';
 import Mansion from './pages/Mansion';
 import Rooms from './pages/Rooms';
@@ -29,16 +32,23 @@ import MiniGamesWidget from './components/MiniGamesWidget';
 
 function App() {
   return (
-    <AuthProvider>
-      <UserProfileProvider>
-        <SoundProvider>
-          <Router>
+    <ThemeProvider>
+      <AuthProvider>
+        <UserProfileProvider>
+          <SoundProvider>
+            <Router>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
             className="min-h-screen"
           >
+            {/* Theme Debug - Development only */}
+            <ThemeDebug />
+            
+            {/* Theme Toggle - Available everywhere */}
+            <ThemeToggle />
+            
             {/* Sound Toggle - Available everywhere */}
             <SoundToggle />
             
@@ -184,9 +194,10 @@ function App() {
           </Routes>
         </motion.div>
       </Router>
-        </SoundProvider>
-      </UserProfileProvider>
-    </AuthProvider>
+          </SoundProvider>
+        </UserProfileProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

@@ -28,7 +28,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(currentUser);
       }
     } catch (error) {
+      console.log('Auth check failed, continuing as guest');
       localStorage.removeItem('authToken');
+      setUser(null);
     } finally {
       setLoading(false);
     }
@@ -67,7 +69,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ user, loading, login, register, logout }}>
-      {children}
+      {loading ? (
+        <div className="min-h-screen flex items-center justify-center bg-slate-900">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-lime-400 mx-auto mb-4"></div>
+            <p className="text-slate-400">Loading...</p>
+          </div>
+        </div>
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useGameSounds } from '../hooks/useGameSounds';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface AmbientSoundsProps {
   type?: 'mansion' | 'room' | 'menu';
@@ -7,10 +8,16 @@ interface AmbientSoundsProps {
 
 export default function AmbientSounds({ type = 'menu' }: AmbientSoundsProps) {
   const sounds = useGameSounds();
+  const { theme } = useTheme();
 
   useEffect(() => {
+    // Don't play ambient sounds in professional theme
+    if (theme === 'professional') {
+      return;
+    }
+    
     // Play ambient sounds at random intervals
-    const intervals: NodeJS.Timeout[] = [];
+    const intervals: number[] = [];
 
     if (type === 'mansion') {
       // Creepy mansion sounds
@@ -41,7 +48,7 @@ export default function AmbientSounds({ type = 'menu' }: AmbientSoundsProps) {
     return () => {
       intervals.forEach(interval => clearInterval(interval));
     };
-  }, [type]);
+  }, [type, theme]);
 
   return null; // This component doesn't render anything
 }
